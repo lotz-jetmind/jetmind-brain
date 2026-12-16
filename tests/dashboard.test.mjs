@@ -104,3 +104,63 @@ test("total failure is distinct from a genuinely empty alert list", async () => 
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), { error: "DATA_UNAVAILABLE" });
 });
+
+function safetyData() {
+    const capCounts = [];
+    const calls = [];
+    const db = {
+        $transaction: async (items, options) => {
+            assert.equal(options.isolationLevel, "RepeatableRead");
+            assert.equal(items.length, 7);
+            return Promise.all(items);
+        },
+        mod1_occurrences: {
+            groupBy: () => [
+                { status: "Active_Hazard", riskLevel: "HIGH", flight_phase: "Taxi", final_adrep_category: "A", ai_adrep_category: "B", _count: {_all: 202} },
+                { status: "Pending_Triage", flight_phase: "Taxi", ai_adrep_category: "A", _count: {_all: 9} },
+            ],
+            findMany: q => {
+                calls.push(q);
+                const now = q.where.event_datetime_utc.lte;
+                return [0,7,9,30,31].map(n => ({event_datetime_utc: new Date(+now - n * 86400000)}));
+            },
+        },
+        mod2_risk_assessments: { count: () => 139 },
+        mod2_cap_tasks: { count: q => { capCounts.push(q.where); return q.where.due_date_utc ? 103 : 110; } },
+        defect: {
+            count: () => 217,
+            groupBy: () => [{ ataChapter: "21", _count: {_all: 217} }],
+        },
+    };
+    return { db, calls, capCounts };
+}
+test("safety counts beyond the old limits and keeps verified tasks closed", async () => {
+    const {db, calls, capCounts} = safetyData();
+    const response = await route("safety", db)();
+    assert.equal(response.status, 200);
+    const {summary, charts} = await response.json();
+    assert.deepEqual(summary, {
+        total:211, last30:4, last7:2, highRisk:202, trendPct:100,
+        activeHazards:202, pendingTriage:9, openCapTasks:110, overdueCap:103, openDefects:217, riskAssessments:139,
+    });
+    assert.equal(calls[0].take, undefined);
+    assert.deepEqual(calls[0].select, {event_datetime_utc: true});
+    assert.equal(capCounts.length, 2);
+    for (const where of capCounts) assert.deepEqual(where.status.notIn, ["Closed_Verified", "Closed"]);
+    assert.deepEqual(charts.byCategory, [["A",211]]);
+    assert.equal(charts.timeline.length, 6);
+    assert.equal(charts.timeline.reduce((n, [,v]) => n+v, 0), 5);
+});
+test("missing baseline is not a stable trend", async () => {
+    const {db} = safetyData();
+    db.mod1_occurrences.findMany = ({where}) => [{event_datetime_utc: where.event_datetime_utc.lte}];
+    assert.equal((await (await route("safety", db)()).json()).summary.trendPct, null);
+});
+test("safety rejects a partial snapshot and a non-admin", async () => {
+    const {db} = safetyData();
+    db.defect.count = () => Promise.reject(new Error("PRIVATE DB DETAIL"));
+    const response = await route("safety", db)();
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {error: "DATA_UNAVAILABLE"});
+    assert.equal((await route("safety", {}, { role: "VIEWER" })()).status, 403);
+});

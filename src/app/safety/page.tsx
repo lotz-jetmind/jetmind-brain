@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type Summary = {
-    total: number; last30: number; last7: number; trendPct: number;
+    total: number; last30: number; last7: number; trendPct: number | null;
     highRisk: number; pendingTriage: number; activeHazards: number;
     openCapTasks: number; overdueCap: number; openDefects: number; riskAssessments: number;
 };
@@ -68,15 +68,21 @@ export default function SafetyPage() {
     }, [status, router]);
 
     useEffect(() => {
-        if (status === "authenticated") {
-            fetch("/api/safety")
-                .then(r => r.json())
-                .then(d => { if (d.error) setError(d.error); else setData(d); setLoading(false); })
-                .catch(e => { setError(String(e)); setLoading(false); });
-        }
+        if (status !== "authenticated") return;
+        const request = new AbortController();
+        fetch("/api/safety", { signal: request.signal, cache: "no-store" })
+            .then(async r => {
+                if (!r.ok) throw new Error();
+                const d = await r.json();
+                if (!d?.summary || !d.charts) throw new Error();
+                if (!request.signal.aborted) setData(d);
+            })
+            .catch(() => { if (!request.signal.aborted) setError("Safety data unavailable. Reload to try again."); })
+            .finally(() => { if (!request.signal.aborted) setLoading(false); });
+        return () => request.abort();
     }, [status]);
 
-    if (status === "loading" || loading) return (
+    if (status !== "authenticated" || loading) return (
         <div style={{ minHeight: "100vh", background: "var(--brain-bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>Loading Safety Intelligence…</div>
         </div>
@@ -106,9 +112,9 @@ export default function SafetyPage() {
                     </div>
                     {s && (
                         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
-                            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981", display: "inline-block" }} />
+                            <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.trendPct === null ? "#64748B" : "#00D4FF", display: "inline-block" }} />
                             <span style={{ color: "rgba(255,255,255,0.4)" }}>
-                                {s.trendPct > 0 ? `↑ ${s.trendPct}%` : s.trendPct < 0 ? `↓ ${Math.abs(s.trendPct)}%` : "→ stable"} vs last week
+                                {s.trendPct === null ? "No baseline" : s.trendPct > 0 ? `↑ ${s.trendPct}%` : s.trendPct < 0 ? `↓ ${Math.abs(s.trendPct)}%` : "→ stable"} vs last week
                             </span>
                         </div>
                     )}
@@ -125,7 +131,7 @@ export default function SafetyPage() {
                 </div>
 
                 {error && (
-                    <div style={{ padding: "14px 18px", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", borderRadius: 12, fontSize: 13, color: "#FCA5A5", marginBottom: 24 }}>
+                    <div role="alert" style={{ padding: "14px 18px", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", borderRadius: 12, fontSize: 13, color: "#FCA5A5", marginBottom: 24 }}>
                         ⚠ {error}
                     </div>
                 )}
