@@ -296,6 +296,7 @@ model sys_audit_log {
 }
 
 model Aircraft {
+  orgId                   String?
   id                      String                      @id @default(cuid())
   registration            String                      @unique
   type                    String
@@ -536,6 +537,7 @@ model Document {
 }
 
 model Flight {
+  orgId            String?
   id               String      @id @default(cuid())
   tripNumber       String      @unique
   bookingId        String?
@@ -550,6 +552,7 @@ model Flight {
 }
 
 model FlightLeg {
+  orgId                  String?
   id                     String           @id @default(cuid())
   flightId               String
   legSequence            Int              @default(1)
@@ -7295,12 +7298,13 @@ model sqms_AuditorQualification {
 // enabling proactive insights, trend detection, cross-module correlation.
 
 model sys_brain_memory {
-  id         String @id @default(cuid())
+  orgId      String?
+  id         String  @id @default(cuid())
   topic      String // "fleet_health" | "audit_status" | "safety_trend" | "capa_load"
-  summary    String @db.Text // AI-generated natural-language summary
+  summary    String  @db.Text // AI-generated natural-language summary
   raw_data   Json? // Snapshot of raw numbers / entity IDs
-  confidence Float  @default(0.8)
-  source     String @default("brain-scan")
+  confidence Float   @default(0.8)
+  source     String  @default("brain-scan")
 
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt

@@ -276,6 +276,7 @@ exports.Prisma.Sys_audit_logScalarFieldEnum = {
 };
 
 exports.Prisma.AircraftScalarFieldEnum = {
+  orgId: 'orgId',
   id: 'id',
   registration: 'registration',
   type: 'type',
@@ -429,6 +430,7 @@ exports.Prisma.DocumentScalarFieldEnum = {
 };
 
 exports.Prisma.FlightScalarFieldEnum = {
+  orgId: 'orgId',
   id: 'id',
   tripNumber: 'tripNumber',
   bookingId: 'bookingId',
@@ -440,6 +442,7 @@ exports.Prisma.FlightScalarFieldEnum = {
 };
 
 exports.Prisma.FlightLegScalarFieldEnum = {
+  orgId: 'orgId',
   id: 'id',
   flightId: 'flightId',
   legSequence: 'legSequence',
@@ -4697,6 +4700,7 @@ exports.Prisma.Sqms_AuditorQualificationScalarFieldEnum = {
 };
 
 exports.Prisma.Sys_brain_memoryScalarFieldEnum = {
+  orgId: 'orgId',
   id: 'id',
   topic: 'topic',
   summary: 'summary',

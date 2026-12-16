@@ -48641,6 +48641,7 @@ export namespace Prisma {
   }
 
   export type AircraftMinAggregateOutputType = {
+    orgId: string | null
     id: string | null
     registration: string | null
     type: string | null
@@ -48674,6 +48675,7 @@ export namespace Prisma {
   }
 
   export type AircraftMaxAggregateOutputType = {
+    orgId: string | null
     id: string | null
     registration: string | null
     type: string | null
@@ -48707,6 +48709,7 @@ export namespace Prisma {
   }
 
   export type AircraftCountAggregateOutputType = {
+    orgId: number
     id: number
     registration: number
     type: number
@@ -48752,6 +48755,7 @@ export namespace Prisma {
   }
 
   export type AircraftMinAggregateInputType = {
+    orgId?: true
     id?: true
     registration?: true
     type?: true
@@ -48785,6 +48789,7 @@ export namespace Prisma {
   }
 
   export type AircraftMaxAggregateInputType = {
+    orgId?: true
     id?: true
     registration?: true
     type?: true
@@ -48818,6 +48823,7 @@ export namespace Prisma {
   }
 
   export type AircraftCountAggregateInputType = {
+    orgId?: true
     id?: true
     registration?: true
     type?: true
@@ -48938,6 +48944,7 @@ export namespace Prisma {
   }
 
   export type AircraftGroupByOutputType = {
+    orgId: string | null
     id: string
     registration: string
     type: string
@@ -48990,6 +48997,7 @@ export namespace Prisma {
 
 
   export type AircraftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     registration?: boolean
     type?: boolean
@@ -49043,6 +49051,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["aircraft"]>
 
   export type AircraftSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     registration?: boolean
     type?: boolean
@@ -49077,6 +49086,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["aircraft"]>
 
   export type AircraftSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     registration?: boolean
     type?: boolean
@@ -49111,6 +49121,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["aircraft"]>
 
   export type AircraftSelectScalar = {
+    orgId?: boolean
     id?: boolean
     registration?: boolean
     type?: boolean
@@ -49143,7 +49154,7 @@ export namespace Prisma {
     lastArcReviewDate?: boolean
   }
 
-  export type AircraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "registration" | "type" | "typeId" | "serialNumber" | "msn" | "engineDetails" | "apuDetails" | "flightHours" | "flightCycles" | "ampReference" | "ammReference" | "emmReference" | "apuMMReference" | "lastCheckDate" | "nextCheckDate" | "fuelMassUnit" | "fuelVolumeUnit" | "customFields" | "customAttributes" | "isCamoActive" | "isAog" | "aogSince" | "aogReason" | "aogEtr" | "freeCirculation" | "homeBaseIcao" | "arcNumber" | "arcExpiryDate" | "lastArcReviewDate", ExtArgs["result"]["aircraft"]>
+  export type AircraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"orgId" | "id" | "registration" | "type" | "typeId" | "serialNumber" | "msn" | "engineDetails" | "apuDetails" | "flightHours" | "flightCycles" | "ampReference" | "ammReference" | "emmReference" | "apuMMReference" | "lastCheckDate" | "nextCheckDate" | "fuelMassUnit" | "fuelVolumeUnit" | "customFields" | "customAttributes" | "isCamoActive" | "isAog" | "aogSince" | "aogReason" | "aogEtr" | "freeCirculation" | "homeBaseIcao" | "arcNumber" | "arcExpiryDate" | "lastArcReviewDate", ExtArgs["result"]["aircraft"]>
   export type AircraftInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     aircraftType?: boolean | Aircraft$aircraftTypeArgs<ExtArgs>
     maintenanceStatus?: boolean | Aircraft$maintenanceStatusArgs<ExtArgs>
@@ -49197,6 +49208,7 @@ export namespace Prisma {
       partReplacements: Prisma.$PartReplacementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
+      orgId: string | null
       id: string
       registration: string
       type: string
@@ -49310,8 +49322,8 @@ export namespace Prisma {
      * // Get first 10 Aircraft
      * const aircraft = await prisma.aircraft.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const aircraftWithIdOnly = await prisma.aircraft.findMany({ select: { id: true } })
+     * // Only select the `orgId`
+     * const aircraftWithOrgIdOnly = await prisma.aircraft.findMany({ select: { orgId: true } })
      * 
      */
     findMany<T extends AircraftFindManyArgs>(args?: SelectSubset<T, AircraftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AircraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -49355,9 +49367,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many Aircraft and only return the `id`
-     * const aircraftWithIdOnly = await prisma.aircraft.createManyAndReturn({
-     *   select: { id: true },
+     * // Create many Aircraft and only return the `orgId`
+     * const aircraftWithOrgIdOnly = await prisma.aircraft.createManyAndReturn({
+     *   select: { orgId: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -49446,9 +49458,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Aircraft and only return the `id`
-     * const aircraftWithIdOnly = await prisma.aircraft.updateManyAndReturn({
-     *   select: { id: true },
+     * // Update zero or more Aircraft and only return the `orgId`
+     * const aircraftWithOrgIdOnly = await prisma.aircraft.updateManyAndReturn({
+     *   select: { orgId: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -49669,6 +49681,7 @@ export namespace Prisma {
    * Fields of the Aircraft model
    */
   interface AircraftFieldRefs {
+    readonly orgId: FieldRef<"Aircraft", 'String'>
     readonly id: FieldRef<"Aircraft", 'String'>
     readonly registration: FieldRef<"Aircraft", 'String'>
     readonly type: FieldRef<"Aircraft", 'String'>
@@ -60485,6 +60498,7 @@ export namespace Prisma {
   }
 
   export type FlightMinAggregateOutputType = {
+    orgId: string | null
     id: string | null
     tripNumber: string | null
     bookingId: string | null
@@ -60496,6 +60510,7 @@ export namespace Prisma {
   }
 
   export type FlightMaxAggregateOutputType = {
+    orgId: string | null
     id: string | null
     tripNumber: string | null
     bookingId: string | null
@@ -60507,6 +60522,7 @@ export namespace Prisma {
   }
 
   export type FlightCountAggregateOutputType = {
+    orgId: number
     id: number
     tripNumber: number
     bookingId: number
@@ -60520,6 +60536,7 @@ export namespace Prisma {
 
 
   export type FlightMinAggregateInputType = {
+    orgId?: true
     id?: true
     tripNumber?: true
     bookingId?: true
@@ -60531,6 +60548,7 @@ export namespace Prisma {
   }
 
   export type FlightMaxAggregateInputType = {
+    orgId?: true
     id?: true
     tripNumber?: true
     bookingId?: true
@@ -60542,6 +60560,7 @@ export namespace Prisma {
   }
 
   export type FlightCountAggregateInputType = {
+    orgId?: true
     id?: true
     tripNumber?: true
     bookingId?: true
@@ -60626,6 +60645,7 @@ export namespace Prisma {
   }
 
   export type FlightGroupByOutputType = {
+    orgId: string | null
     id: string
     tripNumber: string
     bookingId: string | null
@@ -60654,6 +60674,7 @@ export namespace Prisma {
 
 
   export type FlightSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     tripNumber?: boolean
     bookingId?: boolean
@@ -60669,6 +60690,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flight"]>
 
   export type FlightSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     tripNumber?: boolean
     bookingId?: boolean
@@ -60682,6 +60704,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flight"]>
 
   export type FlightSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     tripNumber?: boolean
     bookingId?: boolean
@@ -60695,6 +60718,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flight"]>
 
   export type FlightSelectScalar = {
+    orgId?: boolean
     id?: boolean
     tripNumber?: boolean
     bookingId?: boolean
@@ -60705,7 +60729,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FlightOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tripNumber" | "bookingId" | "customerId" | "totalStatus" | "customAttributes" | "createdAt" | "updatedAt", ExtArgs["result"]["flight"]>
+  export type FlightOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"orgId" | "id" | "tripNumber" | "bookingId" | "customerId" | "totalStatus" | "customAttributes" | "createdAt" | "updatedAt", ExtArgs["result"]["flight"]>
   export type FlightInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | Flight$customerArgs<ExtArgs>
     booking?: boolean | Flight$bookingArgs<ExtArgs>
@@ -60729,6 +60753,7 @@ export namespace Prisma {
       legs: Prisma.$FlightLegPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
+      orgId: string | null
       id: string
       tripNumber: string
       bookingId: string | null
@@ -60820,8 +60845,8 @@ export namespace Prisma {
      * // Get first 10 Flights
      * const flights = await prisma.flight.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const flightWithIdOnly = await prisma.flight.findMany({ select: { id: true } })
+     * // Only select the `orgId`
+     * const flightWithOrgIdOnly = await prisma.flight.findMany({ select: { orgId: true } })
      * 
      */
     findMany<T extends FlightFindManyArgs>(args?: SelectSubset<T, FlightFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FlightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -60865,9 +60890,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many Flights and only return the `id`
-     * const flightWithIdOnly = await prisma.flight.createManyAndReturn({
-     *   select: { id: true },
+     * // Create many Flights and only return the `orgId`
+     * const flightWithOrgIdOnly = await prisma.flight.createManyAndReturn({
+     *   select: { orgId: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -60956,9 +60981,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Flights and only return the `id`
-     * const flightWithIdOnly = await prisma.flight.updateManyAndReturn({
-     *   select: { id: true },
+     * // Update zero or more Flights and only return the `orgId`
+     * const flightWithOrgIdOnly = await prisma.flight.updateManyAndReturn({
+     *   select: { orgId: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -61163,6 +61188,7 @@ export namespace Prisma {
    * Fields of the Flight model
    */
   interface FlightFieldRefs {
+    readonly orgId: FieldRef<"Flight", 'String'>
     readonly id: FieldRef<"Flight", 'String'>
     readonly tripNumber: FieldRef<"Flight", 'String'>
     readonly bookingId: FieldRef<"Flight", 'String'>
@@ -61683,6 +61709,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMinAggregateOutputType = {
+    orgId: string | null
     id: string | null
     flightId: string | null
     legSequence: number | null
@@ -61722,6 +61749,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMaxAggregateOutputType = {
+    orgId: string | null
     id: string | null
     flightId: string | null
     legSequence: number | null
@@ -61761,6 +61789,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCountAggregateOutputType = {
+    orgId: number
     id: number
     flightId: number
     legSequence: number
@@ -61820,6 +61849,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMinAggregateInputType = {
+    orgId?: true
     id?: true
     flightId?: true
     legSequence?: true
@@ -61859,6 +61889,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMaxAggregateInputType = {
+    orgId?: true
     id?: true
     flightId?: true
     legSequence?: true
@@ -61898,6 +61929,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCountAggregateInputType = {
+    orgId?: true
     id?: true
     flightId?: true
     legSequence?: true
@@ -62024,6 +62056,7 @@ export namespace Prisma {
   }
 
   export type FlightLegGroupByOutputType = {
+    orgId: string | null
     id: string
     flightId: string
     legSequence: number
@@ -62082,6 +62115,7 @@ export namespace Prisma {
 
 
   export type FlightLegSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     flightId?: boolean
     legSequence?: boolean
@@ -62136,6 +62170,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flightLeg"]>
 
   export type FlightLegSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     flightId?: boolean
     legSequence?: boolean
@@ -62179,6 +62214,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flightLeg"]>
 
   export type FlightLegSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     flightId?: boolean
     legSequence?: boolean
@@ -62222,6 +62258,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["flightLeg"]>
 
   export type FlightLegSelectScalar = {
+    orgId?: boolean
     id?: boolean
     flightId?: boolean
     legSequence?: boolean
@@ -62260,7 +62297,7 @@ export namespace Prisma {
     customAttributes?: boolean
   }
 
-  export type FlightLegOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "flightId" | "legSequence" | "flightNumber" | "date" | "aircraftId" | "origin" | "destination" | "status" | "paxCount" | "offBlockTime" | "onBlockTime" | "scheduledOffBlockTime" | "scheduledOnBlockTime" | "departureSlot" | "arrivalSlot" | "pprNumber" | "handlingStatus" | "offBlockActual" | "takeOffActual" | "landingActual" | "onBlockActual" | "fuelUplift" | "fuelUnit" | "fuelDensity" | "delayCode" | "delayDuration" | "briefingAcknowledgedAt" | "tripTypeId" | "dutyPeriodId" | "ftlExtensionMinutes" | "ftlOverrideReason" | "ftlCommanderId" | "createdAt" | "updatedAt" | "customAttributes", ExtArgs["result"]["flightLeg"]>
+  export type FlightLegOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"orgId" | "id" | "flightId" | "legSequence" | "flightNumber" | "date" | "aircraftId" | "origin" | "destination" | "status" | "paxCount" | "offBlockTime" | "onBlockTime" | "scheduledOffBlockTime" | "scheduledOnBlockTime" | "departureSlot" | "arrivalSlot" | "pprNumber" | "handlingStatus" | "offBlockActual" | "takeOffActual" | "landingActual" | "onBlockActual" | "fuelUplift" | "fuelUnit" | "fuelDensity" | "delayCode" | "delayDuration" | "briefingAcknowledgedAt" | "tripTypeId" | "dutyPeriodId" | "ftlExtensionMinutes" | "ftlOverrideReason" | "ftlCommanderId" | "createdAt" | "updatedAt" | "customAttributes", ExtArgs["result"]["flightLeg"]>
   export type FlightLegInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     crewDuties?: boolean | FlightLeg$crewDutiesArgs<ExtArgs>
     costSheet?: boolean | FlightLeg$costSheetArgs<ExtArgs>
@@ -62310,6 +62347,7 @@ export namespace Prisma {
       crew: Prisma.$UserPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
+      orgId: string | null
       id: string
       flightId: string
       legSequence: number
@@ -62429,8 +62467,8 @@ export namespace Prisma {
      * // Get first 10 FlightLegs
      * const flightLegs = await prisma.flightLeg.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const flightLegWithIdOnly = await prisma.flightLeg.findMany({ select: { id: true } })
+     * // Only select the `orgId`
+     * const flightLegWithOrgIdOnly = await prisma.flightLeg.findMany({ select: { orgId: true } })
      * 
      */
     findMany<T extends FlightLegFindManyArgs>(args?: SelectSubset<T, FlightLegFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FlightLegPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -62474,9 +62512,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many FlightLegs and only return the `id`
-     * const flightLegWithIdOnly = await prisma.flightLeg.createManyAndReturn({
-     *   select: { id: true },
+     * // Create many FlightLegs and only return the `orgId`
+     * const flightLegWithOrgIdOnly = await prisma.flightLeg.createManyAndReturn({
+     *   select: { orgId: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -62565,9 +62603,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more FlightLegs and only return the `id`
-     * const flightLegWithIdOnly = await prisma.flightLeg.updateManyAndReturn({
-     *   select: { id: true },
+     * // Update zero or more FlightLegs and only return the `orgId`
+     * const flightLegWithOrgIdOnly = await prisma.flightLeg.updateManyAndReturn({
+     *   select: { orgId: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -62783,6 +62821,7 @@ export namespace Prisma {
    * Fields of the FlightLeg model
    */
   interface FlightLegFieldRefs {
+    readonly orgId: FieldRef<"FlightLeg", 'String'>
     readonly id: FieldRef<"FlightLeg", 'String'>
     readonly flightId: FieldRef<"FlightLeg", 'String'>
     readonly legSequence: FieldRef<"FlightLeg", 'Int'>
@@ -385033,6 +385072,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryMinAggregateOutputType = {
+    orgId: string | null
     id: string | null
     topic: string | null
     summary: string | null
@@ -385044,6 +385084,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryMaxAggregateOutputType = {
+    orgId: string | null
     id: string | null
     topic: string | null
     summary: string | null
@@ -385055,6 +385096,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryCountAggregateOutputType = {
+    orgId: number
     id: number
     topic: number
     summary: number
@@ -385077,6 +385119,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryMinAggregateInputType = {
+    orgId?: true
     id?: true
     topic?: true
     summary?: true
@@ -385088,6 +385131,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryMaxAggregateInputType = {
+    orgId?: true
     id?: true
     topic?: true
     summary?: true
@@ -385099,6 +385143,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryCountAggregateInputType = {
+    orgId?: true
     id?: true
     topic?: true
     summary?: true
@@ -385198,6 +385243,7 @@ export namespace Prisma {
   }
 
   export type Sys_brain_memoryGroupByOutputType = {
+    orgId: string | null
     id: string
     topic: string
     summary: string
@@ -385229,6 +385275,7 @@ export namespace Prisma {
 
 
   export type sys_brain_memorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     topic?: boolean
     summary?: boolean
@@ -385241,6 +385288,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["sys_brain_memory"]>
 
   export type sys_brain_memorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     topic?: boolean
     summary?: boolean
@@ -385253,6 +385301,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["sys_brain_memory"]>
 
   export type sys_brain_memorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    orgId?: boolean
     id?: boolean
     topic?: boolean
     summary?: boolean
@@ -385265,6 +385314,7 @@ export namespace Prisma {
   }, ExtArgs["result"]["sys_brain_memory"]>
 
   export type sys_brain_memorySelectScalar = {
+    orgId?: boolean
     id?: boolean
     topic?: boolean
     summary?: boolean
@@ -385276,12 +385326,13 @@ export namespace Prisma {
     expires_at?: boolean
   }
 
-  export type sys_brain_memoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "topic" | "summary" | "raw_data" | "confidence" | "source" | "created_at" | "updated_at" | "expires_at", ExtArgs["result"]["sys_brain_memory"]>
+  export type sys_brain_memoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"orgId" | "id" | "topic" | "summary" | "raw_data" | "confidence" | "source" | "created_at" | "updated_at" | "expires_at", ExtArgs["result"]["sys_brain_memory"]>
 
   export type $sys_brain_memoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "sys_brain_memory"
     objects: {}
     scalars: $Extensions.GetPayloadResult<{
+      orgId: string | null
       id: string
       topic: string
       summary: string
@@ -385374,8 +385425,8 @@ export namespace Prisma {
      * // Get first 10 Sys_brain_memories
      * const sys_brain_memories = await prisma.sys_brain_memory.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const sys_brain_memoryWithIdOnly = await prisma.sys_brain_memory.findMany({ select: { id: true } })
+     * // Only select the `orgId`
+     * const sys_brain_memoryWithOrgIdOnly = await prisma.sys_brain_memory.findMany({ select: { orgId: true } })
      * 
      */
     findMany<T extends sys_brain_memoryFindManyArgs>(args?: SelectSubset<T, sys_brain_memoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$sys_brain_memoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -385419,9 +385470,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Create many Sys_brain_memories and only return the `id`
-     * const sys_brain_memoryWithIdOnly = await prisma.sys_brain_memory.createManyAndReturn({
-     *   select: { id: true },
+     * // Create many Sys_brain_memories and only return the `orgId`
+     * const sys_brain_memoryWithOrgIdOnly = await prisma.sys_brain_memory.createManyAndReturn({
+     *   select: { orgId: true },
      *   data: [
      *     // ... provide data here
      *   ]
@@ -385510,9 +385561,9 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Sys_brain_memories and only return the `id`
-     * const sys_brain_memoryWithIdOnly = await prisma.sys_brain_memory.updateManyAndReturn({
-     *   select: { id: true },
+     * // Update zero or more Sys_brain_memories and only return the `orgId`
+     * const sys_brain_memoryWithOrgIdOnly = await prisma.sys_brain_memory.updateManyAndReturn({
+     *   select: { orgId: true },
      *   where: {
      *     // ... provide filter here
      *   },
@@ -385714,6 +385765,7 @@ export namespace Prisma {
    * Fields of the sys_brain_memory model
    */
   interface sys_brain_memoryFieldRefs {
+    readonly orgId: FieldRef<"sys_brain_memory", 'String'>
     readonly id: FieldRef<"sys_brain_memory", 'String'>
     readonly topic: FieldRef<"sys_brain_memory", 'String'>
     readonly summary: FieldRef<"sys_brain_memory", 'String'>
@@ -402783,6 +402835,7 @@ export namespace Prisma {
 
 
   export const AircraftScalarFieldEnum: {
+    orgId: 'orgId',
     id: 'id',
     registration: 'registration',
     type: 'type',
@@ -402963,6 +403016,7 @@ export namespace Prisma {
 
 
   export const FlightScalarFieldEnum: {
+    orgId: 'orgId',
     id: 'id',
     tripNumber: 'tripNumber',
     bookingId: 'bookingId',
@@ -402977,6 +403031,7 @@ export namespace Prisma {
 
 
   export const FlightLegScalarFieldEnum: {
+    orgId: 'orgId',
     id: 'id',
     flightId: 'flightId',
     legSequence: 'legSequence',
@@ -408041,6 +408096,7 @@ export namespace Prisma {
 
 
   export const Sys_brain_memoryScalarFieldEnum: {
+    orgId: 'orgId',
     id: 'id',
     topic: 'topic',
     summary: 'summary',
@@ -409660,6 +409716,7 @@ export namespace Prisma {
     AND?: AircraftWhereInput | AircraftWhereInput[]
     OR?: AircraftWhereInput[]
     NOT?: AircraftWhereInput | AircraftWhereInput[]
+    orgId?: StringNullableFilter<"Aircraft"> | string | null
     id?: StringFilter<"Aircraft"> | string
     registration?: StringFilter<"Aircraft"> | string
     type?: StringFilter<"Aircraft"> | string
@@ -409712,6 +409769,7 @@ export namespace Prisma {
   }
 
   export type AircraftOrderByWithRelationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     registration?: SortOrder
     type?: SortOrder
@@ -409769,6 +409827,7 @@ export namespace Prisma {
     AND?: AircraftWhereInput | AircraftWhereInput[]
     OR?: AircraftWhereInput[]
     NOT?: AircraftWhereInput | AircraftWhereInput[]
+    orgId?: StringNullableFilter<"Aircraft"> | string | null
     type?: StringFilter<"Aircraft"> | string
     typeId?: StringNullableFilter<"Aircraft"> | string | null
     serialNumber?: StringFilter<"Aircraft"> | string
@@ -409819,6 +409878,7 @@ export namespace Prisma {
   }, "id" | "registration">
 
   export type AircraftOrderByWithAggregationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     registration?: SortOrder
     type?: SortOrder
@@ -409860,6 +409920,7 @@ export namespace Prisma {
     AND?: AircraftScalarWhereWithAggregatesInput | AircraftScalarWhereWithAggregatesInput[]
     OR?: AircraftScalarWhereWithAggregatesInput[]
     NOT?: AircraftScalarWhereWithAggregatesInput | AircraftScalarWhereWithAggregatesInput[]
+    orgId?: StringNullableWithAggregatesFilter<"Aircraft"> | string | null
     id?: StringWithAggregatesFilter<"Aircraft"> | string
     registration?: StringWithAggregatesFilter<"Aircraft"> | string
     type?: StringWithAggregatesFilter<"Aircraft"> | string
@@ -410681,6 +410742,7 @@ export namespace Prisma {
     AND?: FlightWhereInput | FlightWhereInput[]
     OR?: FlightWhereInput[]
     NOT?: FlightWhereInput | FlightWhereInput[]
+    orgId?: StringNullableFilter<"Flight"> | string | null
     id?: StringFilter<"Flight"> | string
     tripNumber?: StringFilter<"Flight"> | string
     bookingId?: StringNullableFilter<"Flight"> | string | null
@@ -410695,6 +410757,7 @@ export namespace Prisma {
   }
 
   export type FlightOrderByWithRelationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     tripNumber?: SortOrder
     bookingId?: SortOrderInput | SortOrder
@@ -410714,6 +410777,7 @@ export namespace Prisma {
     AND?: FlightWhereInput | FlightWhereInput[]
     OR?: FlightWhereInput[]
     NOT?: FlightWhereInput | FlightWhereInput[]
+    orgId?: StringNullableFilter<"Flight"> | string | null
     bookingId?: StringNullableFilter<"Flight"> | string | null
     customerId?: StringNullableFilter<"Flight"> | string | null
     totalStatus?: StringFilter<"Flight"> | string
@@ -410726,6 +410790,7 @@ export namespace Prisma {
   }, "id" | "tripNumber">
 
   export type FlightOrderByWithAggregationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     tripNumber?: SortOrder
     bookingId?: SortOrderInput | SortOrder
@@ -410743,6 +410808,7 @@ export namespace Prisma {
     AND?: FlightScalarWhereWithAggregatesInput | FlightScalarWhereWithAggregatesInput[]
     OR?: FlightScalarWhereWithAggregatesInput[]
     NOT?: FlightScalarWhereWithAggregatesInput | FlightScalarWhereWithAggregatesInput[]
+    orgId?: StringNullableWithAggregatesFilter<"Flight"> | string | null
     id?: StringWithAggregatesFilter<"Flight"> | string
     tripNumber?: StringWithAggregatesFilter<"Flight"> | string
     bookingId?: StringNullableWithAggregatesFilter<"Flight"> | string | null
@@ -410757,6 +410823,7 @@ export namespace Prisma {
     AND?: FlightLegWhereInput | FlightLegWhereInput[]
     OR?: FlightLegWhereInput[]
     NOT?: FlightLegWhereInput | FlightLegWhereInput[]
+    orgId?: StringNullableFilter<"FlightLeg"> | string | null
     id?: StringFilter<"FlightLeg"> | string
     flightId?: StringFilter<"FlightLeg"> | string
     legSequence?: IntFilter<"FlightLeg"> | number
@@ -410810,6 +410877,7 @@ export namespace Prisma {
   }
 
   export type FlightLegOrderByWithRelationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     flightId?: SortOrder
     legSequence?: SortOrder
@@ -410867,6 +410935,7 @@ export namespace Prisma {
     AND?: FlightLegWhereInput | FlightLegWhereInput[]
     OR?: FlightLegWhereInput[]
     NOT?: FlightLegWhereInput | FlightLegWhereInput[]
+    orgId?: StringNullableFilter<"FlightLeg"> | string | null
     flightId?: StringFilter<"FlightLeg"> | string
     legSequence?: IntFilter<"FlightLeg"> | number
     flightNumber?: StringFilter<"FlightLeg"> | string
@@ -410919,6 +410988,7 @@ export namespace Prisma {
   }, "id">
 
   export type FlightLegOrderByWithAggregationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     flightId?: SortOrder
     legSequence?: SortOrder
@@ -410966,6 +411036,7 @@ export namespace Prisma {
     AND?: FlightLegScalarWhereWithAggregatesInput | FlightLegScalarWhereWithAggregatesInput[]
     OR?: FlightLegScalarWhereWithAggregatesInput[]
     NOT?: FlightLegScalarWhereWithAggregatesInput | FlightLegScalarWhereWithAggregatesInput[]
+    orgId?: StringNullableWithAggregatesFilter<"FlightLeg"> | string | null
     id?: StringWithAggregatesFilter<"FlightLeg"> | string
     flightId?: StringWithAggregatesFilter<"FlightLeg"> | string
     legSequence?: IntWithAggregatesFilter<"FlightLeg"> | number
@@ -437050,6 +437121,7 @@ export namespace Prisma {
     AND?: sys_brain_memoryWhereInput | sys_brain_memoryWhereInput[]
     OR?: sys_brain_memoryWhereInput[]
     NOT?: sys_brain_memoryWhereInput | sys_brain_memoryWhereInput[]
+    orgId?: StringNullableFilter<"sys_brain_memory"> | string | null
     id?: StringFilter<"sys_brain_memory"> | string
     topic?: StringFilter<"sys_brain_memory"> | string
     summary?: StringFilter<"sys_brain_memory"> | string
@@ -437062,6 +437134,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryOrderByWithRelationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     topic?: SortOrder
     summary?: SortOrder
@@ -437078,6 +437151,7 @@ export namespace Prisma {
     AND?: sys_brain_memoryWhereInput | sys_brain_memoryWhereInput[]
     OR?: sys_brain_memoryWhereInput[]
     NOT?: sys_brain_memoryWhereInput | sys_brain_memoryWhereInput[]
+    orgId?: StringNullableFilter<"sys_brain_memory"> | string | null
     topic?: StringFilter<"sys_brain_memory"> | string
     summary?: StringFilter<"sys_brain_memory"> | string
     raw_data?: JsonNullableFilter<"sys_brain_memory">
@@ -437089,6 +437163,7 @@ export namespace Prisma {
   }, "id">
 
   export type sys_brain_memoryOrderByWithAggregationInput = {
+    orgId?: SortOrderInput | SortOrder
     id?: SortOrder
     topic?: SortOrder
     summary?: SortOrder
@@ -437109,6 +437184,7 @@ export namespace Prisma {
     AND?: sys_brain_memoryScalarWhereWithAggregatesInput | sys_brain_memoryScalarWhereWithAggregatesInput[]
     OR?: sys_brain_memoryScalarWhereWithAggregatesInput[]
     NOT?: sys_brain_memoryScalarWhereWithAggregatesInput | sys_brain_memoryScalarWhereWithAggregatesInput[]
+    orgId?: StringNullableWithAggregatesFilter<"sys_brain_memory"> | string | null
     id?: StringWithAggregatesFilter<"sys_brain_memory"> | string
     topic?: StringWithAggregatesFilter<"sys_brain_memory"> | string
     summary?: StringWithAggregatesFilter<"sys_brain_memory"> | string
@@ -439880,6 +439956,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -439931,6 +440008,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -439982,6 +440060,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -440033,6 +440112,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -440084,6 +440164,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateManyInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -440117,6 +440198,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateManyMutationInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -440149,6 +440231,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateManyInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -441056,6 +441139,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     totalStatus?: string
@@ -441068,6 +441152,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedCreateInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     bookingId?: string | null
@@ -441080,6 +441165,7 @@ export namespace Prisma {
   }
 
   export type FlightUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     totalStatus?: StringFieldUpdateOperationsInput | string
@@ -441092,6 +441178,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -441104,6 +441191,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateManyInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     bookingId?: string | null
@@ -441115,6 +441203,7 @@ export namespace Prisma {
   }
 
   export type FlightUpdateManyMutationInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     totalStatus?: StringFieldUpdateOperationsInput | string
@@ -441124,6 +441213,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateManyInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -441135,6 +441225,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -441184,6 +441275,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -441233,6 +441325,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -441282,6 +441375,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -441331,6 +441425,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateManyInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -441370,6 +441465,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateManyMutationInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -441405,6 +441501,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -471532,6 +471629,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryCreateInput = {
+    orgId?: string | null
     id?: string
     topic: string
     summary: string
@@ -471544,6 +471642,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryUncheckedCreateInput = {
+    orgId?: string | null
     id?: string
     topic: string
     summary: string
@@ -471556,6 +471655,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     topic?: StringFieldUpdateOperationsInput | string
     summary?: StringFieldUpdateOperationsInput | string
@@ -471568,6 +471668,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryUncheckedUpdateInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     topic?: StringFieldUpdateOperationsInput | string
     summary?: StringFieldUpdateOperationsInput | string
@@ -471580,6 +471681,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryCreateManyInput = {
+    orgId?: string | null
     id?: string
     topic: string
     summary: string
@@ -471592,6 +471694,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryUpdateManyMutationInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     topic?: StringFieldUpdateOperationsInput | string
     summary?: StringFieldUpdateOperationsInput | string
@@ -471604,6 +471707,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryUncheckedUpdateManyInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     topic?: StringFieldUpdateOperationsInput | string
     summary?: StringFieldUpdateOperationsInput | string
@@ -474689,6 +474793,7 @@ export namespace Prisma {
   }
 
   export type AircraftCountOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     registration?: SortOrder
     type?: SortOrder
@@ -474727,6 +474832,7 @@ export namespace Prisma {
   }
 
   export type AircraftMaxOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     registration?: SortOrder
     type?: SortOrder
@@ -474760,6 +474866,7 @@ export namespace Prisma {
   }
 
   export type AircraftMinOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     registration?: SortOrder
     type?: SortOrder
@@ -475375,6 +475482,7 @@ export namespace Prisma {
   }
 
   export type FlightCountOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     tripNumber?: SortOrder
     bookingId?: SortOrder
@@ -475386,6 +475494,7 @@ export namespace Prisma {
   }
 
   export type FlightMaxOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     tripNumber?: SortOrder
     bookingId?: SortOrder
@@ -475397,6 +475506,7 @@ export namespace Prisma {
   }
 
   export type FlightMinOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     tripNumber?: SortOrder
     bookingId?: SortOrder
@@ -475519,6 +475629,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCountOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     flightId?: SortOrder
     legSequence?: SortOrder
@@ -475567,6 +475678,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMaxOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     flightId?: SortOrder
     legSequence?: SortOrder
@@ -475606,6 +475718,7 @@ export namespace Prisma {
   }
 
   export type FlightLegMinOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     flightId?: SortOrder
     legSequence?: SortOrder
@@ -491625,6 +491738,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryCountOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     topic?: SortOrder
     summary?: SortOrder
@@ -491641,6 +491755,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryMaxOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     topic?: SortOrder
     summary?: SortOrder
@@ -491652,6 +491767,7 @@ export namespace Prisma {
   }
 
   export type sys_brain_memoryMinOrderByAggregateInput = {
+    orgId?: SortOrder
     id?: SortOrder
     topic?: SortOrder
     summary?: SortOrder
@@ -511960,6 +512076,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateWithoutCustomerInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     totalStatus?: string
@@ -511971,6 +512088,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedCreateWithoutCustomerInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     bookingId?: string | null
@@ -512132,6 +512250,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutCrewInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -512180,6 +512299,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutCrewInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -515657,6 +515777,7 @@ export namespace Prisma {
     AND?: FlightScalarWhereInput | FlightScalarWhereInput[]
     OR?: FlightScalarWhereInput[]
     NOT?: FlightScalarWhereInput | FlightScalarWhereInput[]
+    orgId?: StringNullableFilter<"Flight"> | string | null
     id?: StringFilter<"Flight"> | string
     tripNumber?: StringFilter<"Flight"> | string
     bookingId?: StringNullableFilter<"Flight"> | string | null
@@ -515840,6 +515961,7 @@ export namespace Prisma {
     AND?: FlightLegScalarWhereInput | FlightLegScalarWhereInput[]
     OR?: FlightLegScalarWhereInput[]
     NOT?: FlightLegScalarWhereInput | FlightLegScalarWhereInput[]
+    orgId?: StringNullableFilter<"FlightLeg"> | string | null
     id?: StringFilter<"FlightLeg"> | string
     flightId?: StringFilter<"FlightLeg"> | string
     legSequence?: IntFilter<"FlightLeg"> | number
@@ -519707,6 +519829,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutAircraftInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -519755,6 +519878,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutAircraftInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -521402,6 +521526,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutMaintenanceStatusInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -521452,6 +521577,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutMaintenanceStatusInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -521549,6 +521675,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutMaintenanceStatusInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -521599,6 +521726,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutMaintenanceStatusInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -521780,6 +521908,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutTechLogEntriesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -521830,6 +521959,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutTechLogEntriesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -522135,6 +522265,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutTechLogEntriesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -522185,6 +522316,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutTechLogEntriesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -522726,6 +522858,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutWorkPacksInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -522776,6 +522909,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutWorkPacksInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -523118,6 +523252,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutWorkPacksInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -523168,6 +523303,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutWorkPacksInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -524078,6 +524214,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutFlightInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -524126,6 +524263,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutFlightInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -524609,6 +524747,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutFlightsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -524659,6 +524798,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutFlightsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -524714,6 +524854,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateWithoutLegsInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     totalStatus?: string
@@ -524725,6 +524866,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedCreateWithoutLegsInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     bookingId?: string | null
@@ -525508,6 +525650,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutFlightsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -525558,6 +525701,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutFlightsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -525619,6 +525763,7 @@ export namespace Prisma {
   }
 
   export type FlightUpdateWithoutLegsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     totalStatus?: StringFieldUpdateOperationsInput | string
@@ -525630,6 +525775,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateWithoutLegsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -526170,6 +526316,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutDutyPeriodInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -526218,6 +526365,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutDutyPeriodInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -526531,6 +526679,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutServicesInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -526579,6 +526728,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutServicesInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -526643,6 +526793,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutServicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -526691,6 +526842,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutServicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -526739,6 +526891,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutServiceRequestsInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -526787,6 +526940,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutServiceRequestsInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -526851,6 +527005,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutServiceRequestsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -526899,6 +527054,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutServiceRequestsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -526947,6 +527103,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutSmartNotamsInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -526995,6 +527152,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutSmartNotamsInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -527059,6 +527217,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutSmartNotamsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -527107,6 +527266,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutSmartNotamsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -527182,6 +527342,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutInvoicesInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -527230,6 +527391,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutInvoicesInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -527351,6 +527513,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutInvoicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -527399,6 +527562,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutInvoicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -528570,6 +528734,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutCostSheetInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -528618,6 +528783,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutCostSheetInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -528682,6 +528848,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutCostSheetInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -528730,6 +528897,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutCostSheetInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -528894,6 +529062,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutTripTypeInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -528942,6 +529111,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutTripTypeInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -530662,6 +530832,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutMatchedQuotesInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -530710,6 +530881,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutMatchedQuotesInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -530763,6 +530935,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutQuotesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -530813,6 +530986,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutQuotesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -531204,6 +531378,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutMatchedQuotesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -531252,6 +531427,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutMatchedQuotesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -531311,6 +531487,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutQuotesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -531361,6 +531538,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutQuotesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -533102,6 +533280,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateWithoutBookingInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     totalStatus?: string
@@ -533113,6 +533292,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedCreateWithoutBookingInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     customerId?: string | null
@@ -534700,6 +534880,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutCrewDutiesInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -534748,6 +534929,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutCrewDutiesInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -534912,6 +535094,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutCrewDutiesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -534960,6 +535143,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutCrewDutiesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -540610,6 +540794,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutAircraftTypeInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -540660,6 +540845,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutAircraftTypeInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -540769,6 +540955,7 @@ export namespace Prisma {
     AND?: AircraftScalarWhereInput | AircraftScalarWhereInput[]
     OR?: AircraftScalarWhereInput[]
     NOT?: AircraftScalarWhereInput | AircraftScalarWhereInput[]
+    orgId?: StringNullableFilter<"Aircraft"> | string | null
     id?: StringFilter<"Aircraft"> | string
     registration?: StringFilter<"Aircraft"> | string
     type?: StringFilter<"Aircraft"> | string
@@ -540908,6 +541095,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutPassengersInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -540956,6 +541144,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutPassengersInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -541667,6 +541856,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutPricingInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -541717,6 +541907,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutPricingInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -541783,6 +541974,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutPricingInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -541833,6 +542025,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutPricingInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -542337,6 +542530,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutPricingAssignmentInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -542387,6 +542581,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutPricingAssignmentInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -542563,6 +542758,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutPricingAssignmentInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -542613,6 +542809,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutPricingAssignmentInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -543224,6 +543421,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutDefectsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -543274,6 +543472,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutDefectsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -543486,6 +543685,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutDefectsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -543536,6 +543736,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutDefectsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -543801,6 +544002,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutStructuralDamageInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -543851,6 +544053,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutStructuralDamageInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -543917,6 +544120,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutStructuralDamageInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -543967,6 +544171,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutStructuralDamageInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -544441,6 +544646,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutPbhCoverageInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -544491,6 +544697,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutPbhCoverageInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -544557,6 +544764,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutPbhCoverageInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -544607,6 +544815,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutPbhCoverageInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -544695,6 +544904,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutWorkOrdersInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -544745,6 +544955,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutWorkOrdersInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -544960,6 +545171,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutWorkOrdersInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -545010,6 +545222,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutWorkOrdersInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -552093,6 +552306,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutHazardsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -552143,6 +552357,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutHazardsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -552891,6 +553106,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutHazardsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -552941,6 +553157,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutHazardsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -559448,6 +559665,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutAdStatusListInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -559498,6 +559716,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutAdStatusListInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -559564,6 +559783,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutAdStatusListInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -559614,6 +559834,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutAdStatusListInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -589490,6 +589711,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutAirworthinessComplianceInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -589540,6 +589762,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutAirworthinessComplianceInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -589681,6 +589904,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutAirworthinessComplianceInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -589731,6 +589955,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutAirworthinessComplianceInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -591706,6 +591931,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateWithoutBriefingsInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -591754,6 +591980,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedCreateWithoutBriefingsInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -591868,6 +592095,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutBriefingsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -591916,6 +592144,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutBriefingsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -592504,6 +592733,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutOwnershipsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -592554,6 +592784,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutOwnershipsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -592667,6 +592898,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutOwnershipsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -592717,6 +592949,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutOwnershipsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -592808,6 +593041,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutOwnerRebillingInvoicesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -592858,6 +593092,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutOwnerRebillingInvoicesInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -593044,6 +593279,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutOwnerRebillingInvoicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -593094,6 +593330,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutOwnerRebillingInvoicesInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -594668,6 +594905,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutAmpSourceDocsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -594718,6 +594956,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutAmpSourceDocsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -594951,6 +595190,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutAmpSourceDocsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -595001,6 +595241,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutAmpSourceDocsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -595327,6 +595568,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateWithoutPartReplacementsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -595377,6 +595619,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedCreateWithoutPartReplacementsInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -595508,6 +595751,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutPartReplacementsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -595558,6 +595802,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutPartReplacementsInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -603275,6 +603520,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateManyCustomerInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     bookingId?: string | null
@@ -604811,6 +605057,7 @@ export namespace Prisma {
   }
 
   export type FlightUpdateWithoutCustomerInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     totalStatus?: StringFieldUpdateOperationsInput | string
@@ -604822,6 +605069,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateWithoutCustomerInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -604833,6 +605081,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateManyWithoutCustomerInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -604900,6 +605149,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutCrewInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -604948,6 +605198,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutCrewInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -604996,6 +605247,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutCrewInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -609001,6 +609253,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateManyAircraftInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -609447,6 +609700,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutAircraftInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -609495,6 +609749,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutAircraftInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -609543,6 +609798,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutAircraftInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -611134,6 +611390,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateManyFlightInput = {
+    orgId?: string | null
     id?: string
     legSequence?: number
     flightNumber: string
@@ -611172,6 +611429,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutFlightInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -611220,6 +611478,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutFlightInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -611268,6 +611527,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutFlightInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -612222,6 +612482,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateManyDutyPeriodInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -612260,6 +612521,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutDutyPeriodInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -612308,6 +612570,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutDutyPeriodInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -612356,6 +612619,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutDutyPeriodInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -613024,6 +613288,7 @@ export namespace Prisma {
   }
 
   export type FlightLegCreateManyTripTypeInput = {
+    orgId?: string | null
     id?: string
     flightId: string
     legSequence?: number
@@ -613062,6 +613327,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutTripTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -613110,6 +613376,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutTripTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -613158,6 +613425,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutTripTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -615084,6 +615352,7 @@ export namespace Prisma {
   }
 
   export type FlightCreateManyBookingInput = {
+    orgId?: string | null
     id?: string
     tripNumber: string
     customerId?: string | null
@@ -615110,6 +615379,7 @@ export namespace Prisma {
   }
 
   export type FlightUpdateWithoutBookingInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     totalStatus?: StringFieldUpdateOperationsInput | string
@@ -615121,6 +615391,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateWithoutBookingInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -615132,6 +615403,7 @@ export namespace Prisma {
   }
 
   export type FlightUncheckedUpdateManyWithoutBookingInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     tripNumber?: StringFieldUpdateOperationsInput | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -617648,6 +617920,7 @@ export namespace Prisma {
   }
 
   export type AircraftCreateManyAircraftTypeInput = {
+    orgId?: string | null
     id?: string
     registration: string
     type: string
@@ -617689,6 +617962,7 @@ export namespace Prisma {
   }
 
   export type AircraftUpdateWithoutAircraftTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -617739,6 +618013,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateWithoutAircraftTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -617789,6 +618064,7 @@ export namespace Prisma {
   }
 
   export type AircraftUncheckedUpdateManyWithoutAircraftTypeInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     registration?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -617894,6 +618170,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUpdateWithoutPassengersInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
     flightNumber?: StringFieldUpdateOperationsInput | string
@@ -617942,6 +618219,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateWithoutPassengersInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number
@@ -617990,6 +618268,7 @@ export namespace Prisma {
   }
 
   export type FlightLegUncheckedUpdateManyWithoutPassengersInput = {
+    orgId?: NullableStringFieldUpdateOperationsInput | string | null
     id?: StringFieldUpdateOperationsInput | string
     flightId?: StringFieldUpdateOperationsInput | string
     legSequence?: IntFieldUpdateOperationsInput | number

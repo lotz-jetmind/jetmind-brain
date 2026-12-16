@@ -12,6 +12,11 @@ import { prisma } from "@/lib/prisma";
 import type { NextAuthOptions } from "next-auth";
 
 declare module "next-auth" {
+    interface User {
+        role: string;
+        opsRole: string;
+        orgId: string | null;
+    }
     interface Session {
         user: {
             id:        string;
@@ -91,9 +96,9 @@ export const authOptions: NextAuthOptions = {
         async jwt({ token, user }) {
             if (user) {
                 token.id      = user.id;
-                token.role    = (user as { role: string }).role;
-                token.opsRole = (user as { opsRole: string }).opsRole;
-                token.orgId   = (user as { orgId: string | null }).orgId;
+                token.role    = user.role;
+                token.opsRole = user.opsRole;
+                token.orgId   = user.orgId;
             }
             return token;
         },
