@@ -174,7 +174,7 @@ export default function ManualsPage() {
                             { label: "Total Manuals", value: s.totalManuals, color: "#EC4899", icon: "▣" },
                             { label: "Need Revision", value: s.outdatedManuals, color: "#EF4444", icon: "⚠", alert: s.outdatedManuals > 0 },
                             { label: "Pending Amendments", value: s.pendingAmendments, color: "#F59E0B", icon: "◷" },
-                            { label: "EASA Proposals", value: s.pendingProposals, color: "#7C3AED", icon: "◈", alert: s.pendingProposals > 0 },
+                            { label: "Pending EASA Proposals (Platform)", value: s.pendingProposals, color: "#7C3AED", icon: "◈", alert: s.pendingProposals > 0 },
                         ].map(k => (
                             <div key={k.label} style={{
                                 background: k.alert ? `${k.color}08` : "rgba(255,255,255,0.02)",
@@ -195,7 +195,7 @@ export default function ManualsPage() {
                         {/* Manual list */}
                         <div>
                             <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                                All Manuals ({data.manuals.length})
+                                Manuals ({data.manuals.length}{s ? ` of ${s.totalManuals}` : ""} shown)
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                 {data.manuals.map(m => {
@@ -237,7 +237,7 @@ export default function ManualsPage() {
 
                         {/* Recent amendments */}
                         <div>
-                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Recent Amendments</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Recent Amendments ({Math.min(data.recentAmendments.length, 6)}{s ? ` of ${s.totalAmendments}` : ""} shown)</div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 20 }}>
                                 {data.recentAmendments.slice(0, 6).map(a => {
                                     const sc = STATUS_COLOR[a.status] || "#64748B";
@@ -254,7 +254,7 @@ export default function ManualsPage() {
                                 })}
                             </div>
 
-                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>EASA Proposals</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>EASA Proposals (Platform · {Math.min(data.proposals.length, 5)}{s ? ` of ${s.totalProposals}` : ""} shown)</div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                                 {data.proposals.slice(0, 5).map(p => (
                                     <div key={p.id} style={{ background: "rgba(124,58,237,0.04)", border: "1px solid rgba(124,58,237,0.15)", borderRadius: 10, padding: "12px 14px" }}>
@@ -275,7 +275,7 @@ export default function ManualsPage() {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
                         {/* Left: Input */}
                         <div>
-                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>1. Select Manual</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>1. Select Manual{data && s ? ` (${data.manuals.length} of ${s.totalManuals} shown)` : ""}</div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 }}>
                                 {(data?.manuals || []).map(m => (
                                     <div key={m.id} onClick={() => chooseManual(m)} style={{
