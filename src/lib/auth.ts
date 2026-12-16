@@ -1,10 +1,13 @@
 /**
- * src/lib/auth.ts — Brain app auth (shared session with Jetmind)
+ * src/lib/auth.ts — Brain app auth (Core account database)
  *
- * CRITICAL: NEXTAUTH_SECRET must be identical to Jetmind's secret.
- * This means a user logged into Jetmind is automatically authenticated here.
+ * Access gate: Only current SUPERADMIN accounts can access Brain.
+ * A shared secret alone does not establish a shared session across hosts.
  *
- * Access gate: Only SUPERADMIN role can access Brain.
+ * RELEASE BLOCKER: the existing standalone credential flow does not verify
+ * Core's required second factor. This change only hardens account status,
+ * locking, tenant scope and session revocation. Do not deploy it as a complete
+ * authentication solution.
  */
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -16,6 +19,7 @@ declare module "next-auth" {
         role: string;
         opsRole: string;
         orgId: string | null;
+        sessionVersion: number;
     }
     interface Session {
         user: {
@@ -35,6 +39,66 @@ declare module "next-auth/jwt" {
         role:      string;
         opsRole:   string;
         orgId:     string | null;
+        sessionVersion?: number; // Older Brain tokens have no version.
+    }
+}
+
+type AccountFence = {
+    id: string;
+    email: string;
+    name: string | null;
+    role: string;
+    opsRole: string;
+    orgId: string | null;
+    status: string;
+    lockedUntil: Date | null;
+    sessionVersion: number;
+};
+type CredentialRow = AccountFence & { hashedPassword: string | null };
+
+function validVersion(value: unknown): value is number {
+    return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validOrg(value: unknown): value is string | null {
+    return value === null || (typeof value === "string" && value.trim().length > 0);
+}
+
+function usableAccount<T extends AccountFence>(account: T | undefined): account is T {
+    return !!account && typeof account.id === "string" && account.id.trim().length > 0
+        && account.role === "SUPERADMIN" && account.status === "ACTIVE"
+        && validVersion(account.sessionVersion) && validOrg(account.orgId)
+        && (account.lockedUntil === null || (account.lockedUntil instanceof Date
+            && Number.isFinite(account.lockedUntil.getTime()) && account.lockedUntil.getTime() <= Date.now()));
+}
+
+// Core owns the schema/migrations. Its User.sessionVersion is not yet in
+// Brain's tracked generated Prisma client. Select fixed, quoted columns with
+// a parameterized tagged query so role, tenant, status, lock and version come
+// from one snapshot. Missing column or any DB failure must not grant access.
+async function readCredential(email: string): Promise<CredentialRow | undefined> {
+    try {
+        const [account] = await prisma.$queryRaw<CredentialRow[]>`
+            SELECT "id", "email", "name", "role", "opsRole", "orgId",
+                   "status", "lockedUntil", "sessionVersion", "hashedPassword"
+            FROM "User" WHERE "email" = ${email} LIMIT 1
+        `;
+        return account;
+    } catch {
+        throw new Error("Authentication unavailable");
+    }
+}
+
+async function readAccount(id: string): Promise<AccountFence | undefined> {
+    try {
+        const [account] = await prisma.$queryRaw<AccountFence[]>`
+            SELECT "id", "email", "name", "role", "opsRole", "orgId",
+                   "status", "lockedUntil", "sessionVersion"
+            FROM "User" WHERE "id" = ${id} LIMIT 1
+        `;
+        return account;
+    } catch {
+        throw new Error("Session unavailable");
     }
 }
 
@@ -60,25 +124,13 @@ export const authOptions: NextAuthOptions = {
             async authorize(credentials) {
                 if (!credentials?.email || !credentials?.password) return null;
 
-                const user = await prisma.user.findUnique({
-                    where: { email: credentials.email.toLowerCase() },
-                    select: {
-                        id:             true,
-                        email:          true,
-                        name:           true,
-                        role:           true,
-                        opsRole:        true,
-                        orgId:          true,
-                        hashedPassword: true,
-                    },
-                });
-
-                if (!user?.hashedPassword) return null;
+                const user = await readCredential(credentials.email.toLowerCase());
+                if (!usableAccount(user) || !user.hashedPassword) return null;
                 const valid = await bcrypt.compare(credentials.password, user.hashedPassword);
                 if (!valid) return null;
 
-                // Brain access: SuperAdmin only
-                if (user.role !== "SUPERADMIN") return null;
+                // Existing standalone credential flow; second-factor verification
+                // is a separate release blocker, not supplied by this fence.
 
                 return {
                     id:        user.id,
@@ -87,6 +139,7 @@ export const authOptions: NextAuthOptions = {
                     role:      user.role,
                     opsRole:   user.opsRole ?? "NONE",
                     orgId:     user.orgId,
+                    sessionVersion: user.sessionVersion,
                 };
             },
         }),
@@ -94,12 +147,28 @@ export const authOptions: NextAuthOptions = {
 
     callbacks: {
         async jwt({ token, user }) {
-            if (user) {
-                token.id      = user.id;
-                token.role    = user.role;
-                token.opsRole = user.opsRole;
-                token.orgId   = user.orgId;
+            // Validate on issuance AND every session read. Never upgrade an old
+            // token to a new role, organisation or version after a revocation.
+            const issued = user ?? token;
+            if (typeof issued.id !== "string" || !issued.id.trim()
+                || issued.role !== "SUPERADMIN" || !validOrg(issued.orgId)
+                || !validVersion(issued.sessionVersion)) {
+                throw new Error("Session invalid");
             }
+            const current = await readAccount(issued.id);
+            if (!usableAccount(current) || current.id !== issued.id
+                || current.orgId !== issued.orgId
+                || current.sessionVersion !== issued.sessionVersion) {
+                throw new Error("Session invalid");
+            }
+
+            token.id             = current.id;
+            token.email          = current.email;
+            token.name           = current.name;
+            token.role           = current.role;
+            token.opsRole        = current.opsRole ?? "NONE";
+            token.orgId          = current.orgId;
+            token.sessionVersion = current.sessionVersion;
             return token;
         },
         async session({ session, token }) {
