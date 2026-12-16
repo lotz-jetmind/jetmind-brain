@@ -6,14 +6,14 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (session.user.role !== "SUPERADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     try {
-        const orgs = await prisma.organisation.findMany({
+        const orgs = await prisma.organization.findMany({
             select: {
                 id: true,
                 name: true,
                 slug: true,
-                country: true,
                 createdAt: true,
                 _count: { select: { users: true } },
             },
@@ -21,8 +21,8 @@ export async function GET() {
             take: 100,
         });
         return NextResponse.json(orgs);
-    } catch (e) {
-        console.error("Tenants API error:", e);
-        return NextResponse.json([], { status: 200 });
+    } catch {
+        console.error("[brain/tenants] data unavailable");
+        return NextResponse.json({ error: "DATA_UNAVAILABLE" }, { status: 503 });
     }
 }

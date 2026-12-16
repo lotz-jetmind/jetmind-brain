@@ -30,6 +30,7 @@ export type TenantHealth = {
 export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (session.user.role !== "SUPERADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     try {
         // 1) All orgs
@@ -52,40 +53,35 @@ export async function GET() {
                 by: ["orgId"],
                 _count: { id: true },
                 where: { state: { not: "CLOSED" } },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const openL1Findings = await prisma.sqms_Finding
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
                 where: { state: { not: "CLOSED" }, severity: "LEVEL1" },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const openL2Findings = await prisma.sqms_Finding
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
                 where: { state: { not: "CLOSED" }, severity: "LEVEL2" },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const overdueFindings = await prisma.sqms_Finding
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
                 where: { state: { not: "CLOSED" }, dueClosure: { lt: now } },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         // 3) Occurrences grouped by org
         const allOccurrences = await prisma.mod1_occurrences
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const highRiskOccurrences = await prisma.mod1_occurrences
             .groupBy({
@@ -95,39 +91,35 @@ export async function GET() {
                     status: "Active_Hazard",
                     riskLevel: { in: ["HIGH", "CRITICAL"] },
                 },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const pendingTriageOccurrences = await prisma.mod1_occurrences
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
                 where: { status: "Pending_Triage" },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         // 4) Manuals grouped by org
         const allManuals = await prisma.doc_manuals
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         const outdatedManuals = await prisma.doc_manuals
             .groupBy({
                 by: ["orgId"],
                 _count: { id: true },
                 where: { compliance_status: { not: "UP_TO_DATE" } },
-            })
-            .catch(() => [] as { orgId: string; _count: { id: number } }[]);
+            });
 
         // Helper lookups
         const lookup = (arr: { orgId: string; _count: { id: number } }[], id: string) =>
             arr.find(r => r.orgId === id)?._count.id ?? 0;
 
         // 5) Assemble results
-        const results: TenantHealth[] = orgs.map((org: { id: string; name: string | null; slug: string; _count: { users: number } }) => {
+        const results: TenantHealth[] = orgs.map(org => {
             const openL1 = lookup(openL1Findings, org.id);
             const openL2 = lookup(openL2Findings, org.id);
             const overdue = lookup(overdueFindings, org.id);
@@ -152,8 +144,8 @@ export async function GET() {
 
             return {
                 orgId: org.id,
-                name: org.name ?? org.slug,
-                slug: org.slug,
+                name: org.name,
+                slug: org.slug ?? "",
                 users: org._count.users,
                 findings: {
                     total: lookup(openFindings, org.id),
@@ -179,8 +171,8 @@ export async function GET() {
         results.sort((a, b) => a.healthScore - b.healthScore);
 
         return NextResponse.json(results);
-    } catch (e) {
-        console.error("Tenant Health API error:", e);
-        return NextResponse.json([], { status: 200 });
+    } catch {
+        console.error("[brain/tenants/health] data unavailable");
+        return NextResponse.json({ error: "DATA_UNAVAILABLE" }, { status: 503 });
     }
 }

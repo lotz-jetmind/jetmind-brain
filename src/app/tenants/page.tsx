@@ -1,4 +1,5 @@
 "use client";
+import { useDashboard } from "@/lib/use-dashboard";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -67,27 +68,16 @@ function HealthBadge({ label }: { label: TenantHealth["healthLabel"] }) {
 export default function TenantsPage() {
     const { status } = useSession();
     const router = useRouter();
-    const [tenants, setTenants] = useState<TenantHealth[]>([]);
-    const [loading, setLoading] = useState(true);
+    const { data, loading, failed, retry } = useDashboard("/api/tenants/health", status === "authenticated");
+    const tenants = data ?? [];
     const [search, setSearch] = useState("");
 
     useEffect(() => {
         if (status === "unauthenticated") router.replace("/login");
     }, [status, router]);
 
-    useEffect(() => {
-        if (status === "authenticated") {
-            fetch("/api/tenants/health")
-                .then(r => r.json())
-                .then(data => {
-                    setTenants(Array.isArray(data) ? data : []);
-                    setLoading(false);
-                })
-                .catch(() => setLoading(false));
-        }
-    }, [status]);
 
-    if (status === "loading") return <div style={{ minHeight: "100vh", background: "var(--brain-bg)" }} />;
+    if (status !== "authenticated") return <div style={{ minHeight: "100vh", background: "var(--brain-bg)" }} />;
 
     const filtered = tenants.filter(t =>
         !search ||
@@ -122,7 +112,7 @@ export default function TenantsPage() {
                             Tenant Health Command Center
                         </h1>
                         <p style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>
-                            {loading ? "Lade Daten…" : `${totalOrgs} Organisationen · automatisch bewertet`}
+                            {loading ? "Lade Daten…" : failed ? "Bewertung ausstehend" : `${totalOrgs} Organisationen · automatisch bewertet`}
                         </p>
                     </div>
                     <input
@@ -150,7 +140,7 @@ export default function TenantsPage() {
                             borderRadius: 12, padding: "16px 20px", textAlign: "center",
                         }}>
                             <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em", color: c.color }}>
-                                {loading ? "—" : c.value}
+                                {loading || failed ? "—" : c.value}
                             </div>
                             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", marginTop: 4 }}>{c.label}</div>
                         </div>
@@ -162,9 +152,14 @@ export default function TenantsPage() {
                     <div style={{ textAlign: "center", padding: "64px 0", color: "rgba(255,255,255,0.2)", fontSize: 13 }}>
                         Lade Tenant Health Scores…
                     </div>
+                ) : failed ? (
+                    <div role="alert" style={{ padding: "24px 0", color: "#FBBF24" }}>
+                        Die Organisationsdaten sind unvollständig. Eine Bewertung ist derzeit nicht möglich.{" "}
+                        <button type="button" onClick={retry} style={{ textDecoration: "underline", cursor: "pointer" }}>Erneut laden</button>
+                    </div>
                 ) : filtered.length === 0 ? (
                     <div style={{ textAlign: "center", padding: "64px 0", color: "rgba(255,255,255,0.2)", fontSize: 13 }}>
-                        Keine Ergebnisse für „{search}"
+                        {search ? `Keine Ergebnisse für „${search}“` : "Keine Organisationen vorhanden."}
                     </div>
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -217,7 +212,7 @@ export default function TenantsPage() {
                                             <HealthBadge label={tenant.healthLabel} />
                                         </div>
                                         <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)" }}>
-                                            {tenant.slug} · {tenant.users} {tenant.users === 1 ? "User" : "Users"}
+                                            {tenant.slug && `${tenant.slug} · `}{tenant.users} {tenant.users === 1 ? "User" : "Users"}
                                         </div>
                                     </div>
 
