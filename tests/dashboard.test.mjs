@@ -6,7 +6,7 @@ import { NextResponse } from "next/server.js";
 
 // Execute the actual route handlers with only four known imports. No database,
 // NextAuth instance, environment files or network required.
-function route(path, prisma, user = { role: "SUPERADMIN" }) {
+function route(path, prisma, user = { role: "SUPERADMIN" }, method = "GET") {
     const source = readFileSync(new URL("../src/app/api/" + path + "/route.ts", import.meta.url), "utf8");
     const { outputText } = ts.transpileModule(source, {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -22,7 +22,7 @@ function route(path, prisma, user = { role: "SUPERADMIN" }) {
         if (!dependencies.has(name)) throw new Error("Unmocked import " + name);
         return dependencies.get(name);
     }, result, { error() {} });
-    return result.GET;
+    return result[method];
 }
 
 function fixtures(fail = -1) {
@@ -163,4 +163,43 @@ test("safety rejects a partial snapshot and a non-admin", async () => {
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), {error: "DATA_UNAVAILABLE"});
     assert.equal((await route("safety", {}, { role: "VIEWER" })()).status, 403);
+});
+
+for (const orgId of ["zza", null]) {
+    test("memory uses session scope for reads and writes " + orgId, async () => {
+        let read, write;
+        const db = { sys_brain_memory: {
+            findMany: async q => { read = q; return []; },
+            create: async q => { write = q; return {id: "created"}; },
+        }};
+        const session = {role:"SUPERADMIN", orgId};
+        assert.equal((await route("memory",db,session)()).status, 200);
+        assert.equal(read.where.orgId, orgId);
+        assert.equal(read.where.OR[0].expires_at, null);
+        assert.ok(read.where.OR[1].expires_at.gt instanceof Date);
+        const save = route("memory", db, session, "POST");
+        const response = await save({json: async() => ({topic:"  Note ", summary:"Test", orgId:"zzb", rawData:null})});
+        assert.equal(response.status, 200);
+        assert.equal(write.data.orgId, orgId);
+        assert.equal(write.data.topic, "Note");
+        assert.ok(!("raw_data" in write.data));
+        assert.ok(!("raw_data" in write.select));
+    });
+}
+for (const method of ["GET","POST"]) {
+    test("memory rejects missing sessions, roles and ambiguous scope for " + method, async () => {
+        for (const [user, code] of [[null,401],[{role:"VIEWER",orgId:"a"},403],[{role:"SUPERADMIN"},403],[{role:"SUPERADMIN",orgId:" "},403]]) {
+            assert.equal((await route("memory",{},user,method)()).status,code);
+        }
+    });
+}
+test("memory differentiates load failure from a valid empty result", async () => {
+    const session = { role:"SUPERADMIN", orgId:"a" };
+    const response = await route("memory",{sys_brain_memory:{findMany:async()=>{throw new Error("PRIVATE DB DETAIL");}}},session)();
+    assert.equal(response.status,503);
+    assert.doesNotMatch(await response.text(),/PRIVATE DB DETAIL/);
+    const save = route("memory",{},session,"POST");
+    for (const body of [null, {topic:" ", summary:"x"}, {topic:"test",summary:3}, {topic:"t",summary:"x",rawData:[1]}]) {
+        assert.equal((await save({json:async()=>body})).status,400);
+    }
 });

@@ -107,6 +107,8 @@ export default function MemoryPage() {
     const [briefingError, setBriefingError] = useState<string | null>(null);
 
     const [memories, setMemories] = useState<Memory[]>([]);
+    const [readError, setReadError] = useState(false);
+    const [saveError, setSaveError] = useState(false);
     const [memoriesLoading, setMemoriesLoading] = useState(true);
 
     // Save form
@@ -136,10 +138,15 @@ export default function MemoryPage() {
 
     const loadMemories = useCallback(async () => {
         setMemoriesLoading(true);
+        setReadError(false);
         try {
             const r = await fetch("/api/memory");
             const d = await r.json();
-            if (Array.isArray(d)) setMemories(d);
+            if (!r.ok || !Array.isArray(d)) throw new Error();
+            setMemories(d);
+        } catch {
+            setMemories([]);
+            setReadError(true);
         } finally {
             setMemoriesLoading(false);
         }
@@ -155,6 +162,7 @@ export default function MemoryPage() {
     const handleSaveMemory = async () => {
         if (!formSummary.trim()) return;
         setSaving(true);
+        setSaveError(false);
         try {
             const r = await fetch("/api/memory", {
                 method: "POST",
@@ -165,7 +173,9 @@ export default function MemoryPage() {
                 setFormSummary("");
                 setShowForm(false);
                 await loadMemories();
-            }
+            } else setSaveError(true);
+        } catch {
+            setSaveError(true);
         } finally {
             setSaving(false);
         }
@@ -332,6 +342,8 @@ export default function MemoryPage() {
                         </div>
 
                         {/* Save form */}
+                        {saveError && showForm && <p role="alert">Could not confirm the save. Check the list before trying again.</p>}
+                        {readError && <p role="alert">Memory unavailable. <button type="button" onClick={loadMemories}>Retry</button></p>}
                         {showForm && (
                             <div style={{ background: `${INDIGO}08`, border: `1px solid ${INDIGO}30`, borderRadius: 16, padding: 20, animation: "fadeIn 0.2s ease" }}>
                                 <div style={{ marginBottom: 14 }}>
@@ -384,7 +396,7 @@ export default function MemoryPage() {
                             </div>
                         )}
 
-                        {!memoriesLoading && memories.length === 0 && (
+                        {!memoriesLoading && !readError && memories.length === 0 && (
                             <div style={{ textAlign: "center", padding: "32px 0", color: "rgba(255,255,255,0.2)", fontSize: 13, background: "rgba(255,255,255,0.02)", borderRadius: 14, border: "1px solid rgba(255,255,255,0.05)" }}>
                                 No memories saved yet.<br />
                                 <span style={{ fontSize: 11, color: "rgba(255,255,255,0.15)" }}>Click &quot;Save Query&quot; to add the first one.</span>
