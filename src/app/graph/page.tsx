@@ -1,4 +1,5 @@
 "use client";
+import { useDashboard } from "@/lib/use-dashboard";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,17 +19,12 @@ export default function GraphPage() {
     const { status } = useSession();
     const router = useRouter();
     const [selected, setSelected] = useState<string | null>(null);
-    const [stats, setStats] = useState({ findings: 0, orgs: 0 });
+    const { data: stats, failed } = useDashboard("/api/stats", status === "authenticated");
 
     useEffect(() => {
         if (status === "unauthenticated") router.replace("/login");
     }, [status, router]);
 
-    useEffect(() => {
-        if (status === "authenticated") {
-            fetch("/api/stats").then(r => r.json()).then(d => setStats({ findings: d.safety || 0, orgs: d.orgs || 0 })).catch(() => {});
-        }
-    }, [status]);
 
     const selectedReg = regulations.find(r => r.id === selected);
 
@@ -56,7 +52,8 @@ export default function GraphPage() {
                     <div style={{ marginBottom: 24 }}>
                         <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 6 }}>Regulation Knowledge Graph</h1>
                         <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)" }}>
-                            EASA regulations as a machine-readable graph — linked to findings, audits, and compliance evidence across {stats.orgs} tenants.
+                            EASA regulations as a machine-readable graph — linked to findings, audits, and compliance evidence {stats ? `across ${stats.platform.orgs} tenants.` : "."}
+                            {failed && <span role="alert"> Platform statistics unavailable.</span>}
                         </p>
                     </div>
 
@@ -64,9 +61,9 @@ export default function GraphPage() {
                     <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
                         {[
                             { label: "Regulation Nodes", value: regulations.filter(r => r.status === "active").length, color: "#00D4FF" },
-                            { label: "Linked Findings", value: stats.findings, color: "#F59E0B" },
-                            { label: "Active Tenants", value: stats.orgs, color: "#10B981" },
-                            { label: "Coverage", value: "61%", color: "#7C3AED" },
+                            { label: "Open L1 and L2 findings", value: stats ? stats.audit.openL1 + stats.audit.openL2 : "—", color: "#F59E0B" },
+                            { label: "Organisations", value: stats?.platform.orgs ?? "—", color: "#10B981" },
+                            { label: "Coverage", value: "—", color: "#7C3AED" },
                         ].map(s => (
                             <div key={s.label} style={{ flex: 1, background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: 10, padding: "12px 16px" }}>
                                 <div style={{ fontSize: 22, fontWeight: 800, color: s.color, letterSpacing: "-0.02em" }}>{s.value}</div>

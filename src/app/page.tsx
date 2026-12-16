@@ -1,9 +1,9 @@
 "use client";
+import { useDashboard } from "@/lib/use-dashboard";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import type { Alert } from "@/app/api/alerts/route";
 
 const modules = [
     { id: "knowledge-graph", title: "Regulation Graph", subtitle: "EASA requirements as machine-readable knowledge", icon: "⬡", color: "#00D4FF", href: "/graph", status: "building", description: "Live compliance score · Automatic gap detection · Linked evidence" },
@@ -21,39 +21,24 @@ const statusLabel: Record<string, { label: string; color: string; bg: string }> 
     planned:  { label: "PLANNED",  color: "#64748B", bg: "rgba(100,116,139,0.1)" },
 };
 
-type PlatformStats = {
-    platform: { users: number; orgs: number; flights: number; healthScore: number };
-    safety: { occurrences: number; highRisk: number; pendingTriage: number };
-    audit: { openL1: number; openL2: number; overdueFindings: number; totalAudits: number };
-    manuals: { totalManuals: number; outdatedManuals: number; openAmendments: number };
-    brain: { memories: number };
-};
-
 export default function HomePage() {
     const { data: session, status } = useSession();
     const router = useRouter();
-    const [stats, setStats] = useState<PlatformStats | null>(null);
-    const [alerts, setAlerts] = useState<Alert[]>([]);
+    const overview = useDashboard("/api/stats", status === "authenticated");
+    const stats = overview.data;
+    const warnings = useDashboard("/api/alerts", status === "authenticated");
+    const alerts = warnings.data ?? [];
 
     useEffect(() => {
         if (status === "unauthenticated") router.replace("/login");
     }, [status, router]);
 
-    useEffect(() => {
-        if (status === "authenticated") {
-            fetch("/api/stats").then(r => r.json()).then(setStats).catch(() => {});
-            fetch("/api/alerts")
-                .then(r => r.json())
-                .then(data => { if (Array.isArray(data)) setAlerts(data); })
-                .catch(() => {});
-        }
-    }, [status]);
 
     if (status === "loading" || !session) {
         return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--brain-bg)" }}><div style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>Loading...</div></div>;
     }
 
-    const hs = stats?.platform.healthScore ?? null;
+    const hs = warnings.data && !warnings.partial ? stats?.platform.healthScore ?? null : null;
     const hsColor = hs === null ? "#64748B" : hs >= 80 ? "#10B981" : hs >= 60 ? "#F59E0B" : "#EF4444";
 
     return (
@@ -84,10 +69,20 @@ export default function HomePage() {
                 </div>
             </header>
 
+            {(overview.failed || warnings.failed || warnings.partial) && (
+                <div role="alert" style={{ maxWidth: 1152, margin: "16px auto 0", padding: "12px 24px", color: "#FBBF24", fontSize: 14 }}>
+                    {overview.failed && "Platform statistics unavailable. "}
+                    {warnings.failed ? "Alerts unavailable. " : warnings.partial ? "Some alert checks failed. Known alerts are listed below. " : null}
+                    <button type="button" style={{ textDecoration: "underline", cursor: "pointer" }} onClick={() => {
+                        if (overview.failed) overview.retry();
+                        if (warnings.failed || warnings.partial) warnings.retry();
+                    }}>Retry</button>
+                </div>
+            )}
             {/* Global Alert Banner */}
             {alerts.length > 0 && (
                 <div style={{ maxWidth: 1152, margin: "0 auto", padding: "24px 24px 0" }}>
-                    {alerts.slice(0, 3).map(a => (
+                    {alerts.map(a => (
                         <a
                             href={a.href}
                             key={a.id}
@@ -201,7 +196,7 @@ export default function HomePage() {
                 </span>
                 <span>brain.jetmind.io</span>
                 <span style={{ marginLeft: "auto", color: "rgba(255,255,255,0.15)" }}>
-                    {stats ? `${stats.platform.users} users · ${stats.platform.orgs} orgs · ${stats.platform.flights} flights` : "Loading…"}
+                    {stats ? `${stats.platform.users} users · ${stats.platform.orgs} orgs · ${stats.platform.flights} flights` : overview.failed ? "Statistics unavailable" : "Loading…"}
                 </span>
                 <span>v0.6.0 — Phase 6</span>
             </div>

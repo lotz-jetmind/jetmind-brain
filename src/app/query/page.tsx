@@ -1,9 +1,9 @@
 "use client";
+import { useDashboard } from "@/lib/use-dashboard";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 
-type Stats = { users: number; orgs: number; safety: number; flights: number };
 type CtxSource = { label: string; count: number };
 type QueryResult = { answer: string; context: CtxSource[]; totalRecords: number; latency: number };
 
@@ -52,7 +52,7 @@ function boldify(text: string) {
 export default function QueryPage() {
     const { status } = useSession();
     const router = useRouter();
-    const [stats, setStats] = useState<Stats>({ users: 0, orgs: 0, safety: 0, flights: 0 });
+    const { data: stats, failed } = useDashboard("/api/stats", status === "authenticated");
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState<QueryResult | null>(null);
@@ -63,11 +63,6 @@ export default function QueryPage() {
         if (status === "unauthenticated") router.replace("/login");
     }, [status, router]);
 
-    useEffect(() => {
-        if (status === "authenticated") {
-            fetch("/api/stats").then(r => r.json()).then(setStats).catch(() => {});
-        }
-    }, [status]);
 
     const handleQuery = async () => {
         if (!query.trim() || loading) return;
@@ -96,7 +91,7 @@ export default function QueryPage() {
 
     if (status === "loading") return <div style={{ minHeight: "100vh", background: "var(--brain-bg)" }} />;
 
-    const total = stats.users + stats.orgs + stats.safety + stats.flights;
+    const total = stats ? stats.platform.users + stats.platform.orgs + stats.safety.occurrences + stats.platform.flights : null;
 
     return (
         <div style={{ minHeight: "100vh", background: "var(--brain-bg)" }}>
@@ -110,10 +105,10 @@ export default function QueryPage() {
                     </div>
                     <div style={{ display: "flex", gap: 12, fontSize: 11, color: "rgba(255,255,255,0.25)" }}>
                         {[
-                            { label: "Users", v: stats.users },
-                            { label: "Orgs", v: stats.orgs },
-                            { label: "Safety", v: stats.safety },
-                            { label: "Flights", v: stats.flights },
+                            { label: "Users", v: stats?.platform.users ?? "—" },
+                            { label: "Orgs", v: stats?.platform.orgs ?? "—" },
+                            { label: "Safety", v: stats?.safety.occurrences ?? "—" },
+                            { label: "Flights", v: stats?.platform.flights ?? "—" },
                         ].map(s => (
                             <span key={s.label}><span style={{ fontWeight: 700, color: "rgba(255,255,255,0.5)" }}>{s.v}</span> {s.label}</span>
                         ))}
@@ -122,13 +117,14 @@ export default function QueryPage() {
             </header>
 
             <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 120px" }}>
+                {failed && <p role="alert">Platform statistics unavailable.</p>}
                 {/* Hero */}
                 <div style={{ marginBottom: 32 }}>
                     <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 6 }}>
                         Ask anything about <span style={{ color: "#7C3AED" }}>Jetmind</span>.
                     </h1>
                     <p style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>
-                        Natural language queries across {total.toLocaleString()} records — findings, defects, flights, tenants, safety reports.
+                        Natural language queries across {total === null ? "platform data" : `${total.toLocaleString()} records`} — findings, defects, flights, tenants, safety reports.
                     </p>
                 </div>
 
