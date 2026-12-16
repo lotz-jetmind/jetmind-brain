@@ -61,6 +61,8 @@ export default function ManualsPage() {
     const router = useRouter();
     const [data, setData] = useState<ManualsData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [diffError, setDiffError] = useState(false);
     const [selectedManual, setSelectedManual] = useState<ManualItem | null>(null);
     const [regulationText, setRegulationText] = useState("");
     const [diffLoading, setDiffLoading] = useState(false);
@@ -73,15 +75,37 @@ export default function ManualsPage() {
 
     useEffect(() => {
         if (status === "authenticated") {
-            fetch("/api/manuals").then(r => r.json())
-                .then(d => { setData(d); setLoading(false); })
-                .catch(() => setLoading(false));
+            const request = new AbortController();
+            fetch("/api/manuals", { signal: request.signal, cache: "no-store" })
+                .then(async r => {
+                    if (!r.ok) throw new Error();
+                    const d = await r.json();
+                    if (!Array.isArray(d?.manuals)) throw new Error();
+                    if (!request.signal.aborted) setData(d);
+                })
+                .catch(() => { if (!request.signal.aborted) setLoadError(true); })
+                .finally(() => { if (!request.signal.aborted) setLoading(false); });
+            return () => request.abort();
         }
     }, [status]);
+
+    const chooseManual = (manual: ManualItem) => {
+        if (diffLoading) return;
+        setDiffResult(null);
+        setDiffError(false);
+        setSelectedManual(manual);
+    };
+    const editChange = (value: string) => {
+        if (diffLoading) return;
+        setDiffResult(null);
+        setDiffError(false);
+        setRegulationText(value);
+    };
 
     const runDiff = async () => {
         if (!selectedManual || !regulationText.trim() || diffLoading) return;
         setDiffLoading(true);
+        setDiffError(false);
         setDiffResult(null);
         try {
             const r = await fetch("/api/manuals/diff", {
@@ -90,16 +114,17 @@ export default function ManualsPage() {
                 body: JSON.stringify({ manualId: selectedManual.id, regulationChange: regulationText }),
             });
             const d = await r.json();
+            if (!r.ok || typeof d?.diff !== "string" || !d.diff.trim()) throw new Error();
             setDiffResult(d);
             setTab("diff");
-        } catch (e) {
-            console.error(e);
+        } catch {
+            setDiffError(true);
         } finally {
             setDiffLoading(false);
         }
     };
 
-    if (status === "loading" || loading) return (
+    if (status !== "authenticated" || loading) return (
         <div style={{ minHeight: "100vh", background: "var(--brain-bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>Loading Auto-Manual…</div>
         </div>
@@ -131,12 +156,14 @@ export default function ManualsPage() {
                     </div>
                 </div>
             </header>
+            {loadError && <p role="alert">Manual data unavailable. Reload to try again.</p>}
+            {diffError && <p role="alert">The comparison could not be completed. Verify the selected manual and try again.</p>}
 
             <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 24px 80px" }}>
                 <div style={{ marginBottom: 28 }}>
                     <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 6 }}>Auto-Manual</h1>
                     <p style={{ fontSize: 13, color: "rgba(255,255,255,0.3)" }}>
-                        Manuals that update themselves — EASA regulation change → AI diff proposal → approval workflow.
+                        Compare a proposed change with up to ten chapter headings. Verify the draft against the full manual before approval.
                     </p>
                 </div>
 
@@ -177,7 +204,7 @@ export default function ManualsPage() {
                                     const selected = selectedManual?.id === m.id;
                                     return (
                                         <div key={m.id}
-                                            onClick={() => { setSelectedManual(m); setTab("diff"); }}
+                                            onClick={() => { chooseManual(m); setTab("diff"); }}
                                             style={{
                                                 background: selected ? "rgba(236,72,153,0.06)" : "rgba(255,255,255,0.02)",
                                                 border: `1px solid ${selected ? "rgba(236,72,153,0.3)" : "rgba(255,255,255,0.06)"}`,
@@ -250,8 +277,8 @@ export default function ManualsPage() {
                         <div>
                             <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>1. Select Manual</div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 }}>
-                                {(data?.manuals || []).slice(0, 8).map(m => (
-                                    <div key={m.id} onClick={() => setSelectedManual(m)} style={{
+                                {(data?.manuals || []).map(m => (
+                                    <div key={m.id} onClick={() => chooseManual(m)} style={{
                                         background: selectedManual?.id === m.id ? "rgba(236,72,153,0.08)" : "rgba(255,255,255,0.02)",
                                         border: `1px solid ${selectedManual?.id === m.id ? "rgba(236,72,153,0.4)" : "rgba(255,255,255,0.06)"}`,
                                         borderRadius: 10, padding: "10px 14px", cursor: "pointer",
@@ -267,9 +294,9 @@ export default function ManualsPage() {
                             </div>
 
                             <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.08em" }}>2. EASA Regulation Change</div>
-                            <textarea
+                            <textarea disabled={diffLoading}
                                 value={regulationText}
-                                onChange={e => setRegulationText(e.target.value)}
+                                onChange={e => editChange(e.target.value)}
                                 placeholder="Füge den EASA-Regulierungstext hier ein… z.B. 'EU 2024/1234 ändert ORO.FTL.210 Absatz (b)…'"
                                 rows={6}
                                 style={{
@@ -284,7 +311,7 @@ export default function ManualsPage() {
                             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.2)", marginBottom: 8 }}>Quick examples:</div>
                             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 20 }}>
                                 {SAMPLE_REGULATIONS.map((r, i) => (
-                                    <button key={i} onClick={() => setRegulationText(r.text)} style={{
+                                    <button key={i} disabled={diffLoading} onClick={() => editChange(r.text)} style={{
                                         textAlign: "left", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)",
                                         borderRadius: 8, padding: "8px 12px", cursor: "pointer", fontFamily: "inherit",
                                         fontSize: 11, color: "rgba(255,255,255,0.4)", lineHeight: 1.4,
@@ -314,7 +341,7 @@ export default function ManualsPage() {
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid rgba(236,72,153,0.1)" }}>
                                         <div>
                                             <div style={{ fontSize: 14, fontWeight: 700, color: "#EC4899" }}>{diffResult.manualCode}</div>
-                                            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)" }}>AI-generated diff proposal</div>
+                                            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)" }}>Draft based on chapter headings · review required</div>
                                         </div>
                                         <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 4, background: "rgba(236,72,153,0.1)", border: "1px solid rgba(236,72,153,0.2)", color: "#EC4899", fontWeight: 700 }}>DRAFT</span>
                                     </div>
@@ -336,7 +363,7 @@ export default function ManualsPage() {
                                 <div style={{ background: "rgba(255,255,255,0.01)", border: "1px dashed rgba(255,255,255,0.08)", borderRadius: 16, padding: 40, textAlign: "center" }}>
                                     <div style={{ fontSize: 28, marginBottom: 12 }}>▣</div>
                                     <div style={{ fontSize: 14, color: "rgba(255,255,255,0.3)", marginBottom: 6 }}>Select a manual and paste a regulation change</div>
-                                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.15)" }}>Gemini will generate a precise diff with affected chapters, change classification, and next steps</div>
+                                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.15)" }}>The draft uses the selected manual’s title, revision and up to ten chapter headings. Check the original text before acting.</div>
                                 </div>
                             )}
                         </div>
