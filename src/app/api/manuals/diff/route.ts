@@ -9,28 +9,32 @@ const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY!);
 export async function POST(req: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { role, orgId } = session.user;
+    if (role !== "SUPERADMIN" || (orgId !== null && (typeof orgId !== "string" || !orgId.trim()))) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-    const { manualId, regulationChange } = await req.json();
+    const { manualId, regulationChange } = (await req.json().catch(() => null)) ?? {};
+    if (typeof manualId !== "string" || !manualId.trim() || typeof regulationChange !== "string" || !regulationChange.trim()) {
+        return NextResponse.json({ error: "Manual and proposed change required" }, { status: 400 });
+    }
 
     try {
-        // Load the manual with its chapters/blocks
+        // Only use chapter headings for this preliminary proposal.
         const manual = await prisma.doc_manuals.findUnique({
-            where: { id: manualId },
+            where: { id: manualId, ...(orgId ? { orgId } : {}) },
             select: {
                 id: true, manual_code: true, title: true,
                 current_revision: true, regulatory_framework: true,
                 chapters: {
                     select: {
-                        id: true, chapter_number: true, title: true,
-                        nodes: {
-                            select: { id: true, title: true, content: true },
-                            take: 5,
-                        },
+                        chapter_number: true, title: true,
                     },
+                    orderBy: [{ sort_order: "asc" }, { id: "asc" }],
                     take: 10,
                 },
             },
-        }).catch(() => null);
+        });
 
         if (!manual) return NextResponse.json({ error: "Manual not found" }, { status: 404 });
 
@@ -48,16 +52,17 @@ Aktuelle Revision: ${manual.current_revision}
 Framework: ${manual.regulatory_framework || "EASA Air Ops"}
 
 MANUALSTRUKTUR (Auszug):
-${manual.chapters.map(c =>
-    `Kapitel ${c.chapter_number}: ${c.title}\n${c.nodes.slice(0, 3).map(n => `  - ${n.title}`).join("\n")}`
-).join("\n")}
+${manual.chapters.map(c => `Kapitel ${c.chapter_number}: ${c.title}`).join("\n")}
+
+Die Liste enthält höchstens zehn Kapitelüberschriften. Der bestehende Wortlaut liegt nicht vor.
+Erfinde keinen Alttext, keine Fristen und keine Freigaben. Kennzeichne den Vorschlag als ungeprüften Entwurf.
 
 ERSTELLE:
 1. **Betroffene Kapitel** — welche Abschnitte müssen geändert werden?
 2. **Änderungsklassifikation** — Minor (Mod 9) oder Major (Mod 10 / Prior Approval)?
-3. **Konkrete Textänderungen** — zeige "ALT:" und "NEU:" für jeden betroffenen Abschnitt
+3. **Konkrete Textänderungen** — schlage neue Formulierungen vor und markiere den erforderlichen Abgleich mit dem Original
 4. **Begründung** — warum ist diese Änderung regulatorisch erforderlich?
-5. **Deadline** — wann muss die Änderung wirksam sein?
+5. **Frist** — nur bei ausdrücklicher Angabe in der vorliegenden Änderung, sonst als offen ausweisen.
 6. **Nächste Schritte** — was muss der Compliance Manager tun?
 
 Sei präzise wie ein erfahrener CAMO/Quality Manager. Nutze Markdown-Formatierung.`;
@@ -72,8 +77,7 @@ Sei präzise wie ein erfahrener CAMO/Quality Manager. Nutze Markdown-Formatierun
             diff,
             generatedAt: new Date().toISOString(),
         });
-    } catch (e) {
-        console.error("AI diff error:", e);
-        return NextResponse.json({ error: String(e) }, { status: 500 });
+    } catch {
+        return NextResponse.json({ error: "Manual comparison unavailable" }, { status: 503 });
     }
 }

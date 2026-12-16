@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { NextResponse } from "next/server.js";
 
-// Execute the actual route handlers with only four known imports. No database,
+// Execute the actual route handlers with explicit test dependencies. No database,
 // NextAuth instance, environment files or network required.
-function route(path, prisma, user = { role: "SUPERADMIN" }, method = "GET") {
+function route(path, prisma, user = { role: "SUPERADMIN" }, method = "GET", ai = null) {
     const source = readFileSync(new URL("../src/app/api/" + path + "/route.ts", import.meta.url), "utf8");
     const { outputText } = ts.transpileModule(source, {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -17,6 +17,7 @@ function route(path, prisma, user = { role: "SUPERADMIN" }, method = "GET") {
         ["@/lib/auth", { authOptions: {} }],
         ["@/lib/prisma", { prisma }],
     ]);
+    if (ai) dependencies.set("@google/generative-ai", ai);
     const result = {};
     new Function("require", "exports", "console", outputText)(name => {
         if (!dependencies.has(name)) throw new Error("Unmocked import " + name);
@@ -203,3 +204,76 @@ test("memory differentiates load failure from a valid empty result", async () =>
         assert.equal((await save({json:async()=>body})).status,400);
     }
 });
+
+function simulation() {
+    const prompts = [];
+    const ai = { GoogleGenerativeAI: class {
+        getGenerativeModel(options) {
+            return { generateContent: async input => {
+                prompts.push([options.systemInstruction,input].join("\n"));
+                return { response: {text:()=>"Draft"} };
+            }};
+        }
+    }};
+    const select = {};
+    const db = Object.fromEntries(["sqms_Finding","defect","flight","organization","user","aircraft","mod1_occurrences","doc_manuals","mod9_10_amendments","sqms_AmendmentProposal"].map(name => [name, {
+        findMany: async query => { select[name]=query; return []; },
+    }]));
+    db.doc_manuals.findUnique = async q => {
+        select.manual=q;
+        return {manual_code:"TEST", title:"Testing", current_revision:"1",chapters:[{chapter_number:"1",title:"Test chapter"}]};
+    };
+    return {db, select, prompts, ai};
+}
+const admin = {role:"SUPERADMIN", orgId:"zza"};
+const input = {question:"Findings CAPA Defect flights organisations users aircraft safety manuals"};
+const request = body => ({ json: async () => body });
+test("scoped context uses the correct relation for each topic and omits private fields", async () => {
+    const {db, select, prompts, ai}=simulation();
+    const res=await route("query",db,admin,"POST",ai)(request(input));
+    assert.equal(res.status,200);
+    assert.equal((await res.json()).context.length,8);
+    assert.equal(prompts.length,1);
+    for(const name of ["sqms_Finding","flight","user","aircraft","mod1_occurrences","doc_manuals"]) {
+        assert.deepEqual(select[name].where, {orgId:"zza"});
+    }
+    assert.deepEqual(select.flight.select.legs.where,{orgId:"zza"});
+    assert.deepEqual(select.organization.where,{id:"zza"});
+    assert.deepEqual(select.defect.where,{aircraft:{orgId:"zza"}});
+    assert.doesNotMatch(JSON.stringify(select), /description_raw|reporter_user_id|email|hashedPassword|assignee/);
+});
+test("failed data collection stops before asking the model", async () => {
+    const {db, prompts, ai}=simulation();
+    db.defect.findMany=async()=>{throw new Error("PRIVATE DB DETAIL");};
+    const res=await route("query",db,admin,"POST",ai)(request(input));
+    assert.equal(res.status,503);
+    assert.doesNotMatch(await res.text(), /PRIVATE DB DETAIL/);
+    assert.equal(prompts.length,0);
+});
+test("manual overview, amendments and comparison share the session scope", async () => {
+    const {db,select,ai,prompts}=simulation();
+    assert.equal((await route("manuals",db,admin)()).status,200);
+    assert.deepEqual(select.doc_manuals.where,{orgId:"zza"});
+    assert.deepEqual(select.mod9_10_amendments.where,{manual:{orgId:"zza"}});
+    const post=route("manuals/diff",db,admin,"POST",ai);
+    const res=await post(request({manualId:"test",orgId:"zzb",regulationChange:"Trial"}));
+    assert.equal(res.status,200);
+    assert.deepEqual(select.manual.where,{id:"test",orgId:"zza"});
+    assert.deepEqual(select.manual.select.chapters.select,{chapter_number:true,title:true});
+    assert.match(prompts[0],/Test chapter/);
+    assert.match(prompts[0],/Erfinde keinen Alttext/);
+    db.doc_manuals.findUnique=async()=>null;
+    assert.equal((await post(request({manualId:"other",regulationChange:"Trial"}))).status,404);
+    assert.equal(prompts.length,1);
+});
+for (const path of ["query","manuals/diff"]) {
+    test(path+" rejects ambiguous access and malformed input before inference",async()=>{
+        const {db,ai,prompts}=simulation();
+        for(const user of [{role:"SUPERADMIN"},{role:"SUPERADMIN",orgId:""},{role:"VIEWER",orgId:"zza"}]) {
+            assert.equal((await route(path,db,user,"POST",ai)(request(input))).status,403);
+        }
+        const res=await route(path,db,admin,"POST",ai)(request({question:55,manualId:42}));
+        assert.equal(res.status,400);
+        assert.equal(prompts.length,0);
+    });
+}

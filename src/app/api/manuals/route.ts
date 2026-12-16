@@ -6,10 +6,15 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
     const session = await getServerSession(authOptions);
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { role, orgId } = session.user;
+    if (role !== "SUPERADMIN" || (orgId !== null && (typeof orgId !== "string" || !orgId.trim()))) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     try {
         // ── Manuals ───────────────────────────────────────────────────────────
         const manuals = await prisma.doc_manuals.findMany({
+            where: orgId ? { orgId } : {},
             select: {
                 id: true, orgId: true, manual_code: true, title: true,
                 current_revision: true, status: true, compliance_status: true,
@@ -18,10 +23,11 @@ export async function GET() {
             },
             orderBy: { manual_code: "asc" },
             take: 100,
-        }).catch(() => []);
+        });
 
         // ── Amendments ────────────────────────────────────────────────────────
         const amendments = await prisma.mod9_10_amendments.findMany({
+            where: orgId ? { manual: { orgId } } : {},
             select: {
                 id: true, proposed_revision: true, status: true,
                 change_classification: true, requires_prior_approval: true,
@@ -29,7 +35,7 @@ export async function GET() {
             },
             orderBy: { created_at: "desc" },
             take: 50,
-        }).catch(() => []);
+        });
 
         // ── Amendment Proposals (EASA changes) ────────────────────────────────
         const proposals = await prisma.sqms_AmendmentProposal.findMany({
@@ -39,7 +45,7 @@ export async function GET() {
             },
             orderBy: { proposedAt: "desc" },
             take: 20,
-        }).catch(() => []);
+        });
 
         // ── Analytics ─────────────────────────────────────────────────────────
         const manualByStatus = manuals.reduce((acc: Record<string, number>, m) => {
@@ -97,8 +103,7 @@ export async function GET() {
             proposals: proposals.slice(0, 10),
             needsRevision: needsRevision.slice(0, 10),
         });
-    } catch (e) {
-        console.error("Manuals API error:", e);
-        return NextResponse.json({ error: String(e) }, { status: 500 });
+    } catch {
+        return NextResponse.json({ error: "Manual data unavailable" }, { status: 503 });
     }
 }
